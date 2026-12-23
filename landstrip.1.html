@@ -66,7 +66,8 @@
 <div class="manual-text">
 <section class="Sh">
 <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-<p class="Pp">landstrip - supervise a command with optional sandboxing</p>
+<p class="Pp">landstrip - supervise commands with resource limits and optional
+    sandboxing</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
@@ -142,9 +143,10 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
-<p class="Pp"><b>landstrip</b> supervises a program until it exits. By default,
-    it does not restrict file or network access. Select a shield with
-    <b>--shield</b> and supply a JSON or YAML policy to restrict access.</p>
+<p class="Pp"><b>landstrip</b> manages a command's process tree and applies the
+    resource limits you set. The default mode is native supervision. Use
+    <b>--policy</b> to load a policy and <b>--shield</b> to enforce its file and
+    network rules.</p>
 <p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
     standard error to the program and returns its exit status. Use
     <b>--monitor</b> to receive events from one run. Use <b>landstrip serve</b>
@@ -154,19 +156,18 @@
 <dl class="Bl-tag">
   <dt id="run"><a class="permalink" href="#run"><b>run
     </b><i>program</i></a></dt>
-  <dd>Start <i>program</i> with the supplied arguments. Without a shield,
-      <b>landstrip</b> makes no permission requests. On Linux, it still uses
+  <dd>Start <i>program</i> with the supplied arguments. Native supervision uses
+      the host's process management mechanisms. On Linux, <b>landstrip</b> uses
       user, PID, and mount namespaces and prevents the program from gaining
-      privileges during exec. On macOS, it uses a separate session and cleans up
-      processes that remain in the program's process group. On Windows, it uses
-      a Job Object without changing the program's account or applying
-      AppContainer.</dd>
+      privileges during exec. On macOS, it creates a session and cleans up the
+      remaining processes in the program's process group. On Windows, it runs
+      the program in a Job Object under the caller's account. Permission
+      requests require a shield.</dd>
   <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
-  <dd>Merge and validate policies without starting a program. Without a shield,
-      check resource limits for native supervision without resolving file or
-      network rules. With a shield, resolve paths and check that the host and
-      selected shields support the resulting policy. Linux verifies cgroup
-      controller availability at launch.</dd>
+  <dd>Merge and validate policies before launch. For native supervision, check
+      resource limits only. With shields, also resolve paths and check that the
+      host and the selected shields support the resulting policy. Linux verifies
+      cgroup controller availability at launch.</dd>
   <dt id="resolve"><a class="permalink" href="#resolve"><b>resolve</b></a></dt>
   <dd>Print the merged policy with paths resolved.</dd>
   <dt id="doctor"><a class="permalink" href="#doctor"><b>doctor</b></a></dt>
@@ -175,9 +176,8 @@
       Linux, either report includes the detected resource tier and available
       cgroup controllers.</dd>
   <dt id="serve"><a class="permalink" href="#serve"><b>serve</b></a></dt>
-  <dd>Listen for local Varlink requests in the foreground. Without a shield,
-      report native supervision in diagnostic replies. See <b>Varlink
-      service</b>.</dd>
+  <dd>Listen for local Varlink requests in the foreground. Diagnostic replies
+      describe native supervision by default. See <b>Varlink service</b>.</dd>
   <dt id="windows"><a class="permalink" href="#windows"><b>windows
     install</b></a></dt>
   <dd>Create the local accounts and network rules for <b>restricted-user</b>.
@@ -530,16 +530,17 @@
 <section class="Ss">
 <h2 class="Ss" id="Resource_limits"><a class="permalink" href="#Resource_limits">Resource
   limits</a></h2>
-<p class="Pp">With or without shields, the host applies each supported limit. An
-    unavailable limit does not prevent launch.</p>
+<p class="Pp">Resource limits apply to native supervision and shielded runs. The
+    host applies each supported limit and starts the command even if some limits
+    are unavailable.</p>
 <dl class="Bl-tag">
   <dt id="resources.memory"><a class="permalink" href="#resources.memory"><b>resources.memory</b></a></dt>
   <dd>Specify bytes, or a string ending in <b>K</b>, <b>M</b>, <b>G</b>, or
       <b>T</b> (powers of 1024). On Linux the cap applies to memory charged to
       the cgroup. On Windows it applies to committed memory in the Job Object.
       On macOS it limits the data segment of each process using
-      <b>RLIMIT_DATA</b>. macOS does not support the CPU rate or process count
-      limits.</dd>
+      <b>RLIMIT_DATA</b>. This is the only resource limit available on
+    macOS.</dd>
   <dt id="resources.cpu"><a class="permalink" href="#resources.cpu"><b>resources.cpu</b></a></dt>
   <dd>CPU seconds per second of elapsed time (minimum 0.001). A value of 1.5
       allows the equivalent of one and a half CPUs.</dd>
@@ -551,7 +552,7 @@
   <br/>
 </p>
 <pre>{
-  &quot;resources&quot;: {&quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 1.5, &quot;pids&quot;: 256}
+  &quot;resources&quot;: { &quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 0.5, &quot;pids&quot;: 64 }
 }
 </pre>
 <br/>
@@ -813,14 +814,14 @@ $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-23</td>
-    <td class="foot-os">landstrip 0.26.3</td>
+    <td class="foot-os">landstrip 0.26.4</td>
   </tr>
 </table>
 
 <footer>
-  <a href="https://github.com/landstrip/landstrip/blob/0.26.3/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  <a href="https://github.com/landstrip/landstrip/blob/0.26.4/packages/landstrip/man/man1/landstrip.1">Manual source</a>
   © 2026 Jarkko Sakkinen
-  (<a href="https://github.com/landstrip/landstrip/blob/0.26.3/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+  (<a href="https://github.com/landstrip/landstrip/blob/0.26.4/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
 </footer>
 
   </body>
