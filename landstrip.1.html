@@ -19,7 +19,8 @@
         grid-template-columns: 2fr 3fr;
         gap: 6%;
       }
-      img { width: 100%; height: auto; }
+      img { display: block; width: 100%; height: auto; }
+      h1 img { max-width: 24rem; }
       h1, h2 { line-height: 1.15; }
       h1 { margin: 0; font-size: 2.25rem; }
       h2 { margin: 1.5em 0 0.5em; font-size: 1.2rem; }
@@ -48,7 +49,7 @@
       }
       @media (max-width: 46rem) {
         .home { display: block; }
-        img { display: block; max-width: 16rem; margin-bottom: 1.5rem; }
+        .home > img { max-width: 16rem; margin-bottom: 1.5rem; }
       }
     </style>
   </head>
@@ -417,19 +418,12 @@
   <br/>
 </p>
 <pre>{
-<br/>
   &quot;filesystem&quot;: {
-<br/>
     &quot;allowWrite&quot;: [&quot;.&quot;],
-<br/>
     &quot;denyWrite&quot;: [&quot;**/.env&quot;, &quot;**/*.pem&quot;],
-<br/>
     &quot;denyRead&quot;: [&quot;~/.ssh&quot;],
-<br/>
     &quot;allowRead&quot;: [&quot;~/.ssh/config&quot;]
-<br/>
   },
-<br/>
   &quot;network&quot;: { &quot;allowNetwork&quot;: false, &quot;allowLocalBinding&quot;: false }
 }
 </pre>
@@ -557,7 +551,6 @@
   <br/>
 </p>
 <pre>{
-<br/>
   &quot;resources&quot;: {&quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 1.5, &quot;pids&quot;: 256}
 }
 </pre>
@@ -764,7 +757,6 @@ $ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
   <br/>
 </p>
 <pre>$ <b>landstrip check -s container -p - --policy-format yaml \</b>
-<br/>
     <b>&lt; policy.yaml</b>
 </pre>
 <br/>
@@ -773,7 +765,6 @@ $ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
   <br/>
 </p>
 <pre>$ <b>landstrip run -s container --runtime /opt/runtime \</b>
-<br/>
     <b>--app /opt/demo -- /app/bin/demo</b>
 </pre>
 <br/>
@@ -789,10 +780,8 @@ $ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
   <br/>
 </p>
 <pre>$ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
-<br/>
     <b>io.github.landstrip.Diagnostics.Doctor '{}'</b>
 $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
-<br/>
     <b>io.github.landstrip.Instances.List '{}'</b>
 </pre>
 <br/>
@@ -801,7 +790,6 @@ $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
   <br/>
 </p>
 <pre>$ <b>landstrip serve -s seatbelt \</b>
-<br/>
     <b>--listen &quot;unix:${TMPDIR%/}/landstrip.sock&quot;</b>
 </pre>
 <br/>
@@ -825,14 +813,14 @@ $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-23</td>
-    <td class="foot-os">landstrip 0.26.2</td>
+    <td class="foot-os">landstrip 0.26.3</td>
   </tr>
 </table>
 
 <footer>
-  <a href="https://github.com/landstrip/landstrip/blob/0.26.2/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  <a href="https://github.com/landstrip/landstrip/blob/0.26.3/packages/landstrip/man/man1/landstrip.1">Manual source</a>
   © 2026 Jarkko Sakkinen
-  (<a href="https://github.com/landstrip/landstrip/blob/0.26.2/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+  (<a href="https://github.com/landstrip/landstrip/blob/0.26.3/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
 </footer>
 
   </body>
