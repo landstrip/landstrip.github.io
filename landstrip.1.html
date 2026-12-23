@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>landstrip(1)</title>
+    <link rel="icon" href="landstrip.png">
+    <style>
+      body {
+        max-width: 56rem;
+        margin: clamp(2rem, 8vw, 6rem) auto;
+        padding: 0 1.25rem;
+        color: #202832;
+        background: #fff;
+        font: 1.0625rem/1.55 system-ui, sans-serif;
+      }
+      .home {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 6%;
+      }
+      img { width: 100%; height: auto; }
+      h1, h2 { line-height: 1.15; }
+      h1 { margin: 0; font-size: 2.25rem; }
+      h2 { margin: 1.5em 0 0.5em; font-size: 1.2rem; }
+      ul { padding-left: 1.25em; margin: 0; }
+      a { color: #254a89; text-underline-offset: 0.16em; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+      code { font-size: 0.9rem; }
+      .head { display: none; }
+      .manual-text { overflow-wrap: anywhere; }
+      .manual-text td { vertical-align: top; }
+      code.Nm, table.Nm b { white-space: nowrap; }
+      [id] { scroll-margin-top: 1rem; }
+      .manual-text dt, .manual-text table { margin-top: 0.75rem; }
+      .manual-text dd { margin-left: 1.25rem; }
+      .manual-text pre { margin: 1rem 0; font-size: 0.9rem; }
+      .permalink { color: inherit; text-decoration: none; }
+      .permalink:hover { text-decoration: underline; }
+      .foot { width: 100%; font-size: 0.875rem; color: #505b67; }
+      .foot-date { margin: 0 1rem; }
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #d5dbe2;
+        color: #505b67;
+        font-size: 0.875rem;
+      }
+      @media (max-width: 46rem) {
+        .home { display: block; }
+        img { display: block; max-width: 16rem; margin-bottom: 1.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav><a href="index.html">Landstrip</a></nav>
+<h1>landstrip(1)</h1>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">LANDSTRIP(1)</td>
+    <td class="head-vol">General Commands Manual</td>
+    <td class="head-rtitle">LANDSTRIP(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp">landstrip - supervise a command with optional sandboxing</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>run</b> [<b>-s</b>
+      <i>shield</i>]... [<b>-p</b> <i>file</i>]...
+      [<span class="Op"><b>--policy-format</b> <i>format</i>]</span>
+      [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>--monitor</b> <i>endpoint</i>]</span>
+      [<b>--inherit</b> <i>fd</i>]... [<b>--</b>] <i>program</i>
+      [<i>arg</i>...]</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>run -s container</b>
+      <b>--runtime </b><i>dir</i> <b>--app </b><i>dir</i>
+      [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>--monitor</b> <i>endpoint</i>]</span>
+      [<span class="Op"><b>--inherit</b> <i>fd</i>]</span> [<b>--</b>]
+      <i>program</i> [<i>arg</i>...]</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>check</b> [<b>-s</b>
+      <i>shield</i>]... [<b>-p</b> <i>file</i>]...
+      [<span class="Op"><b>--policy-format</b> <i>format</i>]</span>
+      [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>--tool</b> <i>program</i>]</span></td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>resolve</b> [<b>-p</b>
+      <i>file</i>]... [<span class="Op"><b>--policy-format</b>
+      <i>format</i>]</span> [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>--tool</b> <i>program</i>]</span></td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>doctor</b> [<b>-s</b>
+      <i>shield</i>]...</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>serve</b> [<b>-s</b>
+      <i>shield</i>]... <b>--listen </b><i>endpoint</i></td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td>[<span class="Op"><b>--debug</b>]</span> <b>windows</b>
+      <i>subcommand</i> [<i>options</i>]</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td><b>-h</b> | <b>--help</b> | <b>-V</b> | <b>--version</b></td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><b>landstrip</b> supervises a program until it exits. By default,
+    it does not restrict file or network access. Select a shield with
+    <b>--shield</b> and supply a JSON or YAML policy to restrict access.</p>
+<p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
+    standard error to the program and returns its exit status. Use
+    <b>--monitor</b> to receive events from one run. Use <b>landstrip serve</b>
+    to answer local queries about the host and, on Linux, managed runs.</p>
+<section class="Ss">
+<h2 class="Ss" id="Commands"><a class="permalink" href="#Commands">Commands</a></h2>
+<dl class="Bl-tag">
+  <dt id="run"><a class="permalink" href="#run"><b>run
+    </b><i>program</i></a></dt>
+  <dd>Start <i>program</i> with the supplied arguments. Without a shield,
+      <b>landstrip</b> makes no permission requests. On Linux, it still uses
+      user, PID, and mount namespaces and prevents the program from gaining
+      privileges during exec. On macOS, it uses a separate session and cleans up
+      processes that remain in the program's process group. On Windows, it uses
+      a Job Object without changing the program's account or applying
+      AppContainer.</dd>
+  <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
+  <dd>Merge and validate policies without starting a program. Without a shield,
+      check resource limits for native supervision without resolving file or
+      network rules. With a shield, resolve paths and check that the host and
+      selected shields support the resulting policy. Linux verifies cgroup
+      controller availability at launch.</dd>
+  <dt id="resolve"><a class="permalink" href="#resolve"><b>resolve</b></a></dt>
+  <dd>Print the merged policy with paths resolved.</dd>
+  <dt id="doctor"><a class="permalink" href="#doctor"><b>doctor</b></a></dt>
+  <dd>Check whether native process supervision is available or, if shields are
+      selected, report their capabilities and availability on this host. On
+      Linux, either report includes the detected resource tier and available
+      cgroup controllers.</dd>
+  <dt id="serve"><a class="permalink" href="#serve"><b>serve</b></a></dt>
+  <dd>Listen for local Varlink requests in the foreground. Without a shield,
+      report native supervision in diagnostic replies. See <b>Varlink
+      service</b>.</dd>
+  <dt id="windows"><a class="permalink" href="#windows"><b>windows
+    install</b></a></dt>
+  <dd>Create the local accounts and network rules for <b>restricted-user</b>.
+      Approve elevation as the requesting user. To upgrade a version 2
+      installation, stop older processes and reinstall to remove obsolete
+      firewall rules.</dd>
+  <dt id="windows~2"><a class="permalink" href="#windows~2"><b>windows
+    prepare-appcontainer</b></a></dt>
+  <dd>Grant access to the null device and root directory lookups for both
+      standard and limited AppContainers, then check both modes. This command
+      requires elevation.</dd>
+  <dt id="windows~3"><a class="permalink" href="#windows~3"><b>windows
+    status</b></a></dt>
+  <dd>Report the status of the restricted-user installation, or AppContainer
+      health on hosts using AppContainer alone.</dd>
+  <dt id="windows~4"><a class="permalink" href="#windows~4"><b>windows
+    uninstall</b></a></dt>
+  <dd>Remove the restricted-user installation.</dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<section class="Ss">
+<h2 class="Ss" id="Global_options"><a class="permalink" href="#Global_options">Global
+  options</a></h2>
+<dl class="Bl-tag">
+  <dt id="debug"><a class="permalink" href="#debug"><b>--debug</b></a></dt>
+  <dd>Write debug messages to standard error.</dd>
+  <dt id="h"><a class="permalink" href="#h"><b>-h</b>, <b>--help</b></a></dt>
+  <dd>Print help for the program or the specified command and exit.</dd>
+  <dt id="V"><a class="permalink" href="#V"><b>-V</b>, <b>--version</b></a></dt>
+  <dd>Print the version and exit.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Shield_selection"><a class="permalink" href="#Shield_selection">Shield
+  selection</a></h2>
+<dl class="Bl-tag">
+  <dt id="s"><a class="permalink" href="#s"><b>-s</b>, <b>--shield</b>
+    <b><i>shield</i></b></a></dt>
+  <dd>Select an isolation mechanism for <b>run</b>, <b>check</b>, <b>doctor</b>,
+      or <b>serve</b>. Omit this option for native supervision. The development
+      command <b>selftest</b> requires at least one. On macOS and Windows,
+      specify at most one shield. On Linux, repeat the option to select a
+      second, distinct shield in activation order. See <b>SHIELDS</b>.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Policy_input"><a class="permalink" href="#Policy_input">Policy
+  input</a></h2>
+<p class="Pp"><b>run</b>, <b>check</b>, and <b>resolve</b> accept the following
+    options unless otherwise noted:</p>
+<dl class="Bl-tag">
+  <dt id="p"><a class="permalink" href="#p"><b>-p</b>, <b>--policy</b>
+    <b><i>file</i></b></a></dt>
+  <dd>Read a policy from <i>file</i>. Repeat the option to merge policies in
+      command-line order. Use <b>-</b> once to read standard input through
+      end-of-file and specify <b>--policy-format</b>.</dd>
+  <dt id="policy"><a class="permalink" href="#policy"><b>--policy-format
+    </b><i>format</i></a></dt>
+  <dd>Parse all inputs as <b>json</b> (the default for files) or
+    <b>yaml</b>.</dd>
+  <dt id="cwd"><a class="permalink" href="#cwd"><b>--cwd </b><i>dir</i></a></dt>
+  <dd>Set the program's working directory and the base for relative paths inside
+      policies. The default is the caller's working directory. On Unix,
+      <b>landstrip</b> also uses this directory to resolve relative program
+      paths and relative or empty entries in <b>PATH</b>. The caller's directory
+      remains the base for policy file names given to <b>-p</b>.</dd>
+  <dt id="tool"><a class="permalink" href="#tool"><b>--tool
+    </b><i>program</i></a></dt>
+  <dd>For <b>check</b> and <b>resolve</b>, include the policy attached to
+      <i>program</i>.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Run_options"><a class="permalink" href="#Run_options">Run
+  options</a></h2>
+<dl class="Bl-tag">
+  <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
+    </b><i>endpoint</i></a></dt>
+  <dd>Connect to the caller's monitor before starting the program. A connection
+      error aborts the launch. See <b>Monitor protocol</b>.</dd>
+  <dt id="inherit"><a class="permalink" href="#inherit"><b>--inherit
+    </b><i>fd</i></a></dt>
+  <dd>On Linux and macOS, pass an open descriptor to the program at its original
+      number. Specify distinct descriptor numbers of 3 or greater. Repeat the
+      option to pass more than one descriptor in a host-root run. Reserve a
+      separate descriptor for the monitor.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>Inherited descriptors grant access to open resources independently of path
+      and network rules. The program inherits the three standard streams and the
+      listed descriptors. The npm launcher forwards the standard streams only.
+      Invoke the native executable for <b>--inherit</b> or <b>--monitor
+      fd:</b><i>n</i><b>.</b></dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="runtime"><a class="permalink" href="#runtime"><b>--runtime
+    </b><i>dir</i></a></dt>
+  <dd>Mount the runtime read-only at <i>/usr</i>.</dd>
+  <dt id="app"><a class="permalink" href="#app"><b>--app </b><i>dir</i></a></dt>
+  <dd>Mount the application read-only at <i>/app</i>. Specify both directories
+      instead of policy files with <b>landstrip run -s container</b> on Linux.
+      See <b>Private application tree</b>.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Service_endpoint"><a class="permalink" href="#Service_endpoint">Service
+  endpoint</a></h2>
+<dl class="Bl-tag">
+  <dt id="listen"><a class="permalink" href="#listen"><b>--listen
+    </b><i>endpoint</i></a></dt>
+  <dd>Create a local listener for <b>serve</b>. On Unix, choose a new socket
+      path in a private directory. <b>landstrip</b> creates the socket with mode
+      0600 and exits with an error if the path exists. On Windows, the pipe
+      accepts local connections from the current user.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Endpoint_syntax"><a class="permalink" href="#Endpoint_syntax">Endpoint
+  syntax</a></h2>
+<dl class="Bl-tag">
+  <dt id="unix:"><a class="permalink" href="#unix:"><b>unix:</b><i>/absolute/path</i></a></dt>
+  <dd>Unix domain stream socket on Linux and macOS.</dd>
+  <dt id="fd:"><a class="permalink" href="#fd:"><b>fd:</b><i>n</i></a></dt>
+  <dd>For <b>--monitor</b> on Linux and macOS, use a connected stream socket on
+      descriptor <i>n</i> (3 or greater).</dd>
+  <dt id="pipe:"><a class="permalink" href="#pipe:"><b>pipe:</b><i>name</i></a></dt>
+  <dd>Windows byte-mode named pipe at <b>\\.\pipe\</b><i>name</i><b>.</b> Supply
+      a bare name of 1 to 247 ASCII letters, digits, hyphens, underscores, or
+      periods. The names <b>.</b> and <b>..</b> are reserved.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Windows_installation"><a class="permalink" href="#Windows_installation">Windows
+  installation</a></h2>
+<p class="Pp"><b>landstrip windows install</b> accepts these options:</p>
+<dl class="Bl-tag">
+  <dt id="restricted"><a class="permalink" href="#restricted"><b>--restricted-accounts
+    </b><i>count</i></a></dt>
+  <dd>Create 1 to 64 accounts for restricted network access (default 8).</dd>
+  <dt id="unrestricted"><a class="permalink" href="#unrestricted"><b>--unrestricted-accounts
+    </b><i>count</i></a></dt>
+  <dd>Create 0 to 64 accounts for unrestricted network access (default 2).</dd>
+  <dt id="proxy"><a class="permalink" href="#proxy"><b>--proxy-port-range
+    </b><i>low</i><b>-</b><i>high</i></a></dt>
+  <dd>Reserve an inclusive range of loopback TCP ports for restricted-user
+      policies (default 60080-60111). Choose up to 65 consecutive ports between
+      1 and 65535.</dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SHIELDS"><a class="permalink" href="#SHIELDS">SHIELDS</a></h1>
+<section class="Ss">
+<h2 class="Ss" id="Linux"><a class="permalink" href="#Linux">Linux</a></h2>
+<p class="Pp">All Linux shields use user, PID, and mount namespaces. For policy
+    runs, <b>landstrip</b> checks file and network operations, blocks
+    <b>io_uring</b>, and can ask a monitor for a decision on a pending system
+    call.</p>
+<dl class="Bl-tag">
+  <dt id="container"><a class="permalink" href="#container"><b>container</b></a></dt>
+  <dd>Run the program as a host process under Landlock and seccomp. Requires
+      Landlock ABI 6 or later (upstream Linux 6.12).</dd>
+  <dt id="machine"><a class="permalink" href="#machine"><b>machine</b></a></dt>
+  <dd>Run the program in a KVM guest on x86-64 or AArch64. A broker on the host
+      handles Linux system calls from the guest. Requires read and write access
+      to <i>/dev/kvm</i>.</dd>
+  <dt><b>-s container -s machine</b></dt>
+  <dd>Apply Landlock and seccomp before the broker creates the VM and loads the
+      program.</dd>
+  <dt><b>-s machine -s container</b></dt>
+  <dd>Apply Landlock and seccomp to the broker after it loads the program.</dd>
+</dl>
+<p class="Pp">With either pair, both shields are active before the first guest
+    instruction. Guest system calls reach the broker first and the host kernel
+    second.</p>
+<p class="Pp">For a FIFO open handled by the container broker, use
+    <b>O_NONBLOCK</b> or open the FIFO for both reading and writing. A blocking,
+    one-way open returns <b>EOPNOTSUPP</b>. Concurrent creation of the same file
+    can cause a nonexclusive <b>O_CREAT</b> open to return <b>EAGAIN</b>; retry
+    the open. In a KVM guest, use <b>SIGCHLD</b> as the exit signal for
+    <b>clone</b>(2) calls that start a new process.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="macOS"><a class="permalink" href="#macOS">macOS</a></h2>
+<p class="Pp"><b>seatbelt</b> applies a fixed Seatbelt profile at launch. The
+    following fields belong to the <b>macos</b> policy object:</p>
+<dl class="Bl-tag">
+  <dt id="allowMachLookup"><a class="permalink" href="#allowMachLookup"><b>allowMachLookup</b></a></dt>
+  <dd>Allow lookups of the listed Mach service names. A trailing <b>*</b>
+      matches a service name prefix.</dd>
+  <dt id="allowTrustd"><a class="permalink" href="#allowTrustd"><b>allowTrustd</b></a></dt>
+  <dd>Allow access to the system trust service.</dd>
+  <dt id="allowAppleEvents"><a class="permalink" href="#allowAppleEvents"><b>allowAppleEvents</b></a></dt>
+  <dd>Allow Apple events.</dd>
+  <dt id="allowPty"><a class="permalink" href="#allowPty"><b>allowPty</b></a></dt>
+  <dd>Allow pseudoterminals.</dd>
+  <dt id="logTag"><a class="permalink" href="#logTag"><b>logTag</b></a></dt>
+  <dd>Label Seatbelt denial messages. Supply at least one character.
+      <b>landstrip</b> rejects double quotes, backslashes, ASCII control
+      characters (0x00 through 0x1f), and DEL (0x7f).</dd>
+</dl>
+<p class="Pp">Programs can use <b>AF_ROUTE</b> sockets for route and interface
+    discovery.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Windows"><a class="permalink" href="#Windows">Windows</a></h2>
+<dl class="Bl-tag">
+  <dt id="appcontainer"><a class="permalink" href="#appcontainer"><b>appcontainer</b></a></dt>
+  <dd>Run the program in a Windows AppContainer. Set
+      <b>windows.appContainerMode</b> to <b>lpac</b> (the default) or
+      <b>standard</b>. For access errors on <i>NUL</i>, run <b>landstrip windows
+      prepare-appcontainer</b> from an interactive session after reboot.</dd>
+  <dt id="restricted~2"><a class="permalink" href="#restricted~2"><b>restricted-user</b></a></dt>
+  <dd>Run the program under a separate local account with Windows Filtering
+      Platform rules. Run <b>landstrip windows install</b> before first use. The
+      account retains its existing rights, including those of the Windows Users
+      group. The policy adds file access to those rights. Set
+      <b>windows.allowAdditiveGrants</b> to true to accept this behavior.</dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="POLICY"><a class="permalink" href="#POLICY">POLICY</a></h1>
+<p class="Pp">A policy is a JSON or YAML object. <b>landstrip</b> merges nested
+    objects, appends unique list entries, and takes scalar values from the last
+    input that sets them. The policy attached to the executable comes last.
+    Linux and macOS store it in the <b>user.landstrip.policy</b> extended
+    attribute; Windows uses the <b>landstrip.policy</b> alternate data
+  stream.</p>
+<p class="Pp">The following policy grants writes in the working directory,
+    protects files named <i>.env</i> or ending in <i>.pem</i> from writes, and
+    limits reads under <i>~/.ssh</i> to <i>~/.ssh/config</i>:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>{
+<br/>
+  &quot;filesystem&quot;: {
+<br/>
+    &quot;allowWrite&quot;: [&quot;.&quot;],
+<br/>
+    &quot;denyWrite&quot;: [&quot;**/.env&quot;, &quot;**/*.pem&quot;],
+<br/>
+    &quot;denyRead&quot;: [&quot;~/.ssh&quot;],
+<br/>
+    &quot;allowRead&quot;: [&quot;~/.ssh/config&quot;]
+<br/>
+  },
+<br/>
+  &quot;network&quot;: { &quot;allowNetwork&quot;: false, &quot;allowLocalBinding&quot;: false }
+}
+</pre>
+<br/>
+<section class="Ss">
+<h2 class="Ss" id="Paths"><a class="permalink" href="#Paths">Paths</a></h2>
+<p class="Pp">The <b>filesystem</b> object accepts path strings and explicit
+    selectors such as <b>{&quot;literal&quot;:&quot;a*b&quot;}</b> and
+    <b>{&quot;glob&quot;:&quot;**/*.pem&quot;}</b>. Relative paths start at the
+    working directory selected by <b>--cwd</b>. A leading <b>~</b> expands to
+    the user's home directory. Windows compares paths case-insensitively.</p>
+<p class="Pp">Within a path component, <b>*</b> matches a sequence of characters
+    and <b>?</b> matches one character. <b>**/</b> matches zero or more
+    directories, so <i>**/.env</i> matches both <i>.env</i> and
+    <i>subdir/.env</i>.</p>
+<p class="Pp"><b>landstrip</b> also evaluates relative write denials under each
+    directory in <b>allowWrite</b>. Relative <b>denyWriteAlways</b> patterns
+    also match the name of the granted file or directory itself. Resolved globs
+    and their canonical aliases have a limit of 4096 UTF-8 bytes each. Expanding
+    write denials across grants may produce up to 65536 selectors.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="File_access"><a class="permalink" href="#File_access">File
+  access</a></h2>
+<dl class="Bl-tag">
+  <dt id="allowWrite"><a class="permalink" href="#allowWrite"><b>allowWrite</b>,
+    <b>denyWrite</b></a></dt>
+  <dd>Writes require a grant. The most specific matching rule determines
+    access.</dd>
+  <dt id="allowRead"><a class="permalink" href="#allowRead"><b>allowRead</b>,
+    <b>denyRead</b></a></dt>
+  <dd>Linux and macOS allow reads by default. Use <b>denyRead</b> to restrict a
+      tree and <b>allowRead</b> to grant exceptions within it. Read and write
+      permissions are independent. A read denial leaves write grants in
+    effect.</dd>
+  <dt id="denyReadAlways"><a class="permalink" href="#denyReadAlways"><b>denyReadAlways</b>,
+    <b>denyWriteAlways</b></a></dt>
+  <dd>On Linux and macOS these rules take precedence over grants and monitor
+      decisions. They apply at access time and persist across renames and links.
+      <b>landstrip</b> protects denied paths and their descendants from removal.
+      Entries accumulate across policies, including entries in newline-separated
+      strings. Empty and null values preserve earlier entries.</dd>
+</dl>
+<p class="Pp">On Windows, grant read access explicitly to the program and its
+    dependencies. Use <b>denyRead</b> and <b>denyWrite</b> with literal paths to
+    existing files or directories below a filesystem root. See the Windows
+    subsection of <b>SHIELDS</b> for the account rights retained by
+    <b>restricted-user</b>.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Network_access"><a class="permalink" href="#Network_access">Network
+  access</a></h2>
+<p class="Pp">By default, the sandbox blocks direct TCP and UDP traffic. In the
+    <b>network</b> object, set <b>allowNetwork</b> to true for unrestricted IP
+    networking. Filesystem and Unix socket rules apply independently.</p>
+<dl class="Bl-tag">
+  <dt><b>Linux and macOS</b></dt>
+  <dd>Set <b>httpProxyPort</b> or <b>socksProxyPort</b> to allow TCP connections
+      to a local proxy listening on that port. Start the proxy before the
+      program. On macOS, Seatbelt's localhost filter can also match addresses
+      assigned to other local interfaces.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd><b>allowLocalBinding</b> permits local TCP and UDP binds and connections.
+      <b>allowUnixSockets</b> grants access to the listed Unix socket paths.
+      <b>allowAllUnixSockets</b> grants access to all such paths subject to the
+      Linux service manager rules below.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="Windows:"><a class="permalink" href="#Windows:"><b>Windows:
+    appcontainer</b></a></dt>
+  <dd>Set <b>windows.allowLoopback</b> to true to allow connections to every
+      loopback port.</dd>
+  <dt id="Windows:~2"><a class="permalink" href="#Windows:~2"><b>Windows:
+    restricted-user</b></a></dt>
+  <dd>Choose a proxy port from the range reserved by <b>landstrip windows
+      install</b> (default 60080-60111). Set <b>httpProxyPort</b> or
+      <b>socksProxyPort</b> to that port. For example, the following policy
+      allows loopback TCP connections only to port 60080:</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>
+    <pre>{&quot;network&quot;:{&quot;httpProxyPort&quot;:60080}}
+    </pre>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Linux_service_manager_sockets"><a class="permalink" href="#Linux_service_manager_sockets">Linux
+  service manager sockets</a></h2>
+<p class="Pp"><b>landstrip</b> reserves service manager sockets for the
+    supervisor because these services can start processes outside the sandbox.
+    It locates the sockets using <b>DBUS_SYSTEM_BUS_ADDRESS</b>,
+    <b>DBUS_SESSION_BUS_ADDRESS</b>, and <b>XDG_RUNTIME_DIR</b>. Default
+    locations include <i>/run/dbus/system_bus_socket</i>, <i>/run/systemd</i>,
+    and <i>/run/user/&lt;uid&gt;</i>. <b>supervisorSockets</b> replaces this
+    set.</p>
+<p class="Pp">With <b>xdg-dbus-proxy</b>(1) installed, granting the user session
+    bus through <b>allowUnixSockets</b> or the monitor opens a proxy connection
+    limited to <b>org.freedesktop.secrets</b>.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Resource_limits"><a class="permalink" href="#Resource_limits">Resource
+  limits</a></h2>
+<p class="Pp">With or without shields, the host applies each supported limit. An
+    unavailable limit does not prevent launch.</p>
+<dl class="Bl-tag">
+  <dt id="resources.memory"><a class="permalink" href="#resources.memory"><b>resources.memory</b></a></dt>
+  <dd>Specify bytes, or a string ending in <b>K</b>, <b>M</b>, <b>G</b>, or
+      <b>T</b> (powers of 1024). On Linux the cap applies to memory charged to
+      the cgroup. On Windows it applies to committed memory in the Job Object.
+      On macOS it limits the data segment of each process using
+      <b>RLIMIT_DATA</b>. macOS does not support the CPU rate or process count
+      limits.</dd>
+  <dt id="resources.cpu"><a class="permalink" href="#resources.cpu"><b>resources.cpu</b></a></dt>
+  <dd>CPU seconds per second of elapsed time (minimum 0.001). A value of 1.5
+      allows the equivalent of one and a half CPUs.</dd>
+  <dt id="resources.pids"><a class="permalink" href="#resources.pids"><b>resources.pids</b></a></dt>
+  <dd>Maximum number of concurrent processes. Linux also counts threads.</dd>
+</dl>
+<p class="Pp">For example:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>{
+<br/>
+  &quot;resources&quot;: {&quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 1.5, &quot;pids&quot;: 256}
+}
+</pre>
+<br/>
+<p class="Pp">On Linux, <b>landstrip</b> tries the following resource tiers in
+    order:</p>
+<dl class="Bl-tag">
+  <dt id="systemd"><a class="permalink" href="#systemd"><b>systemd</b></a></dt>
+  <dd>Create a transient <i>landstrip-*.scope</i> with the caller's systemd
+      manager. Root uses the system manager on the system bus; other users use
+      the user manager on the session bus.</dd>
+  <dt id="cgroup"><a class="permalink" href="#cgroup"><b>cgroup</b></a></dt>
+  <dd>Create a <i>landstrip-*</i> cgroup under the caller's delegated cgroup or
+      its delegated parent. On systemd hosts, delegation requires the
+      <b>user.delegate</b> or <b>trusted.delegate</b> attribute. Elsewhere, the
+      caller must own the cgroup and have write access. When it is the sole
+      process, <b>landstrip</b> can move into a <i>launcher</i> child to enable
+      controllers. It removes the cgroup after the run.</dd>
+  <dt id="pid"><a class="permalink" href="#pid"><b>pid</b></a></dt>
+  <dd>Use the PID namespace alone when cgroup allocation fails.</dd>
+</dl>
+<p class="Pp">In every Linux tier, the kernel terminates all processes in the
+    PID namespace when its init process exits.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Private_application_tree"><a class="permalink" href="#Private_application_tree">Private
+  application tree</a></h2>
+<p class="Pp">On Linux, <b>landstrip run -s container</b> accepts a pair of
+    directories instead of policy files. Use absolute host paths to disjoint
+    directory trees for <b>--runtime</b> and <b>--app</b>. <b>landstrip</b>
+    rejects symbolic links in the source paths and bind aliases on the same
+    filesystem. Each mount exposes the underlying tree up to its nested mount
+    points. Keep both trees stable throughout the run: the sandbox sees live
+    read-only views of the host files. Supported filesystems are Btrfs, EROFS,
+    ext2/3/4, F2FS, NFS, OverlayFS, SquashFS, tmpfs, and XFS.</p>
+<p class="Pp">Use absolute guest paths for the program and <b>--cwd</b>.
+    <b>landstrip</b> accepts native ELF executables and rejects attached
+    policies. The working directory defaults to <i>/app</i>. The fresh root
+    contains the application and runtime mounts, links from <i>/lib</i> and
+    <i>/lib64</i> into the runtime, and an empty, writable <i>/tmp</i>. The
+    environment consists of <b>PATH=/usr/bin:/app/bin</b> and
+    <b>TMPDIR=/tmp</b>.</p>
+<p class="Pp">Use regular files, character devices, or pipes for the three
+    standard streams. The sandbox blocks socket creation. <b>--inherit</b> can
+    pass one connected Unix stream socket at its original descriptor number (3
+    or greater). The socket supports byte-stream I/O only. <b>--monitor</b>
+    reports startup failures over a separate connection.</p>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OUTPUT"><a class="permalink" href="#OUTPUT">OUTPUT</a></h1>
+<p class="Pp"><b>check</b>, <b>resolve</b>, <b>doctor</b>, and Windows
+    management commands write one Varlink reply to standard output. Each reply
+    consists of UTF-8 JSON followed by a NUL byte.</p>
+<dl class="Bl-tag">
+  <dt id="check~2"><a class="permalink" href="#check~2"><b>check</b></a></dt>
+  <dd>Success returns an empty <b>parameters</b> object.</dd>
+  <dt id="resolve~2"><a class="permalink" href="#resolve~2"><b>resolve</b></a></dt>
+  <dd><b>parameters.policy</b> contains the merged policy.</dd>
+  <dt id="doctor~2"><a class="permalink" href="#doctor~2"><b>doctor</b></a></dt>
+  <dd><b>parameters.ok</b> indicates whether the host passed the check. A failed
+      check includes a diagnostic in <b>parameters.error</b>. The
+      <b>parameters.shields</b> array lists the shields in activation order and
+      is empty for a native check. For example, <b>-s machine -s container</b>
+      produces <b>[&quot;machine&quot;,&quot;container&quot;]</b>.</dd>
+</dl>
+<p class="Pp">A Varlink error reply contains an <b>error</b> name and a
+    <b>parameters</b> object from the <b>io.github.landstrip.Sandbox</b>
+    interface. System errors include the operating system and error code. Help,
+    version information, and command-line errors use plain text.</p>
+<section class="Ss">
+<h2 class="Ss" id="Monitor_protocol"><a class="permalink" href="#Monitor_protocol">Monitor
+  protocol</a></h2>
+<p class="Pp">By default, <b>landstrip run</b> writes denial reports and sandbox
+    failures to standard error. <b>--monitor</b> sends these messages to the
+    caller over a dedicated connection. On macOS the connection closes when the
+    program starts.</p>
+<p class="Pp">The <b>io.github.landstrip.Monitor</b> interface uses
+    NUL-terminated UTF-8 JSON messages:</p>
+<dl class="Bl-tag">
+  <dt id="Fail"><a class="permalink" href="#Fail"><b>Fail</b></a></dt>
+  <dd>One-way notification with a sandbox error name and parameters.</dd>
+  <dt id="ReportFilesystem"><a class="permalink" href="#ReportFilesystem"><b>ReportFilesystem</b>,
+    <b>ReportNetwork</b></a></dt>
+  <dd>One-way notification of a denied Linux file or network operation and the
+      process that attempted it.</dd>
+  <dt id="AskFilesystem"><a class="permalink" href="#AskFilesystem"><b>AskFilesystem</b>,
+    <b>AskNetwork</b></a></dt>
+  <dd>A Linux policy run requests a decision on a pending operation. Reply with
+      the request's decimal string <b>id</b> (a nonzero unsigned 64-bit integer)
+      and a verdict of <b>&quot;allow&quot;</b> or <b>&quot;deny&quot;</b>.
+      Append a NUL byte to the JSON object:</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>
+    <pre>{&quot;parameters&quot;:{&quot;id&quot;:&quot;42&quot;,&quot;verdict&quot;:&quot;deny&quot;}}
+    </pre>
+  </dd>
+</dl>
+<p class="Pp">Calls are at most 1 MiB and replies are at most 4096 bytes,
+    including the NUL. Paths and network targets use UTF-8 or encode their exact
+    bytes in lowercase hex. Respond to questions in the order received. A
+    mismatched ID, malformed or incomplete reply, or disconnect leaves the
+    operation denied. A Varlink error reply ends further questions for this
+  run.</p>
+<p class="Pp"><b>landstrip</b> remembers the decision for the same operation and
+    target until the run ends. It reports write and network denials and reads
+    blocked by explicit deny rules immediately. It reports denied reads of
+    unlisted paths when the program exits with a nonzero status.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Varlink_service"><a class="permalink" href="#Varlink_service">Varlink
+  service</a></h2>
+<p class="Pp"><b>landstrip serve</b> handles one local client at a time. Each
+    request and reply consists of UTF-8 JSON followed by a NUL byte. The service
+    closes the connection if the next complete request takes more than 5 seconds
+    or exceeds 64 KiB including the NUL byte. Requests with
+    <b>&quot;oneway&quot;: true</b> receive no reply.</p>
+<p class="Pp">Press Ctrl+C to stop the service. On Unix, <b>SIGINT</b>,
+    <b>SIGTERM</b>, and <b>SIGHUP</b> cause <b>landstrip</b> to remove its
+    socket and exit with status 0.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Diagnostics_and_introspection"><a class="permalink" href="#Diagnostics_and_introspection">Diagnostics
+  and introspection</a></h2>
+<p class="Pp">Call <b>org.varlink.service.GetInfo</b> to list interfaces and
+    <b>org.varlink.service.GetInterfaceDescription</b> to retrieve an interface
+    definition.</p>
+<p class="Pp"><b>io.github.landstrip.Diagnostics.Doctor</b> accepts an empty
+    parameter object and returns the same report as <b>doctor</b> for the
+    shields selected at service startup. If none are selected, the report checks
+    native supervision and has an empty <b>shields</b> array. A failed host
+    check returns <b>ok=false</b> and an error message. A probe that times out
+    after 5 seconds or otherwise fails to produce a report returns
+    <b>io.github.landstrip.Diagnostics.DoctorFailed</b>.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Linux_instances"><a class="permalink" href="#Linux_instances">Linux
+  instances</a></h2>
+<p class="Pp"><b>io.github.landstrip.Instances</b> covers shielded and
+    unshielded runs for launchers that share the service's user and PID
+    namespace. The <b>shields</b> array lists the shields in activation order
+    and is empty for an unshielded run. Each launcher keeps a sealed record of
+    the instance ID, shields, layout, program, launcher and namespace init PIDs,
+    start time, resource tier, and cgroup path for the duration of the run.</p>
+<dl class="Bl-tag">
+  <dt id="List"><a class="permalink" href="#List"><b>List</b></a></dt>
+  <dd>List running instances, oldest first.</dd>
+  <dt id="Info"><a class="permalink" href="#Info"><b>Info </b><i>id</i></a></dt>
+  <dd>Return the instance record and available cgroup memory, CPU, and process
+      counters.</dd>
+  <dt id="Identify"><a class="permalink" href="#Identify"><b>Identify
+    </b><i>pidfd</i></a></dt>
+  <dd>Find the sandbox containing a process. Pass its process file descriptor
+      via <b>SCM_RIGHTS</b> and set <i>pidfd</i> to its zero-based index in the
+      request. The service accepts up to four descriptors per request and
+      disconnects clients that exceed the limit. The process must be the
+      namespace init or one of its descendants and, for instances with a cgroup,
+      belong to that cgroup.</dd>
+  <dt id="Kill"><a class="permalink" href="#Kill"><b>Kill </b><i>id</i></a></dt>
+  <dd>Send <b>SIGKILL</b> to the namespace init to terminate every process in
+      the sandbox.</dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXIT_STATUS"><a class="permalink" href="#EXIT_STATUS">EXIT
+  STATUS</a></h1>
+<p class="Pp"><b>run</b> returns the program's exit status. On Linux,
+    <b>landstrip</b> terminates and reaps remaining sandbox processes before
+    returning.</p>
+<p class="Pp">For other commands and for errors before launch, the exit status
+    is:</p>
+<dl class="Bl-tag">
+  <dt><b>0</b></dt>
+  <dd>Success.</dd>
+  <dt><b>1</b></dt>
+  <dd>Landstrip error or failed host check.</dd>
+  <dt><b>2</b></dt>
+  <dd>Invalid command-line usage.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="NOTES"><a class="permalink" href="#NOTES">NOTES</a></h1>
+<p class="Pp">Landstrip is experimental. Use an additional isolation boundary
+    for untrusted code. The policy format and interfaces may change between 0.x
+    releases.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<p class="Pp">On macOS, check the host, validate a policy, and run a
+  command:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip doctor -s seatbelt</b>
+$ <b>landstrip check -s seatbelt -p policy.json</b>
+$ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
+</pre>
+<br/>
+<p class="Pp">On Linux, read a YAML policy from standard input:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip check -s container -p - --policy-format yaml \</b>
+<br/>
+    <b>&lt; policy.yaml</b>
+</pre>
+<br/>
+<p class="Pp">Run a headless application in a private tree on Linux:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip run -s container --runtime /opt/runtime \</b>
+<br/>
+    <b>--app /opt/demo -- /app/bin/demo</b>
+</pre>
+<br/>
+<p class="Pp">Start the service on Linux:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip serve --listen &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;</b>
+</pre>
+<br/>
+<p class="Pp">In another terminal, check the host and list managed runs:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
+<br/>
+    <b>io.github.landstrip.Diagnostics.Doctor '{}'</b>
+$ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
+<br/>
+    <b>io.github.landstrip.Instances.List '{}'</b>
+</pre>
+<br/>
+<p class="Pp">Start the service on macOS:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip serve -s seatbelt \</b>
+<br/>
+    <b>--listen &quot;unix:${TMPDIR%/}/landstrip.sock&quot;</b>
+</pre>
+<br/>
+<p class="Pp">Start the service on Windows:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip serve -s appcontainer --listen pipe:landstrip</b>
+</pre>
+<br/>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><b>varlinkctl</b>(1), <b>xdg-dbus-proxy</b>(1), <b>cgroups</b>(7),
+    <b>landlock</b>(7)</p>
+<p class="Pp"><a class="Lk" href="https://github.com/landstrip/landstrip#readme">Landstrip
+    documentation</a></p>
+</section>
+</div>
+<table class="foot">
+  <tr>
+    <td class="foot-date">2026-12-23</td>
+    <td class="foot-os">landstrip 0.26.2</td>
+  </tr>
+</table>
+
+<footer>
+  <a href="https://github.com/landstrip/landstrip/blob/0.26.2/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  © 2026 Jarkko Sakkinen
+  (<a href="https://github.com/landstrip/landstrip/blob/0.26.2/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+</footer>
+
+  </body>
+</html>

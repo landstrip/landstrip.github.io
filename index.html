@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Landstrip</title>
+    <link rel="icon" href="landstrip.png">
+    <style>
+      body {
+        max-width: 56rem;
+        margin: clamp(2rem, 8vw, 6rem) auto;
+        padding: 0 1.25rem;
+        color: #202832;
+        background: #fff;
+        font: 1.0625rem/1.55 system-ui, sans-serif;
+      }
+      .home {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 6%;
+      }
+      img { width: 100%; height: auto; }
+      h1, h2 { line-height: 1.15; }
+      h1 { margin: 0; font-size: 2.25rem; }
+      h2 { margin: 1.5em 0 0.5em; font-size: 1.2rem; }
+      ul { padding-left: 1.25em; margin: 0; }
+      a { color: #254a89; text-underline-offset: 0.16em; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+      code { font-size: 0.9rem; }
+      .head { display: none; }
+      .manual-text { overflow-wrap: anywhere; }
+      .manual-text td { vertical-align: top; }
+      code.Nm, table.Nm b { white-space: nowrap; }
+      [id] { scroll-margin-top: 1rem; }
+      .manual-text dt, .manual-text table { margin-top: 0.75rem; }
+      .manual-text dd { margin-left: 1.25rem; }
+      .manual-text pre { margin: 1rem 0; font-size: 0.9rem; }
+      .permalink { color: inherit; text-decoration: none; }
+      .permalink:hover { text-decoration: underline; }
+      .foot { width: 100%; font-size: 0.875rem; color: #505b67; }
+      .foot-date { margin: 0 1rem; }
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #d5dbe2;
+        color: #505b67;
+        font-size: 0.875rem;
+      }
+      @media (max-width: 46rem) {
+        .home { display: block; }
+        img { display: block; max-width: 16rem; margin-bottom: 1.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="home">
+  <img src="landstrip.png" width="1024" height="1024" alt="">
+  <article><h1>Landstrip</h1>
+<p>Landstrip runs and supervises a command on Linux, macOS or Windows. By default,
+it does not restrict file or network access.</p>
+<p>Landstrip is experimental. Use an additional isolation boundary for untrusted
+code.</p>
+<h2>Installation</h2>
+<pre><code class="language-sh">npm install --save-dev @landstrip/landstrip
+</code></pre>
+<h2>Sandboxing</h2>
+<p>To enable sandboxing, select a <a href="landstrip.1.html#SHIELDS">shield</a> with <code>--shield</code>. A JSON or YAML
+policy controls file and network access.</p>
+<ul>
+<li>Linux: <code>container</code>, <code>machine</code>, or both</li>
+<li>macOS: <code>seatbelt</code></li>
+<li>Windows: <code>appcontainer</code> or <code>restricted-user</code></li>
+</ul>
+<h2>Documentation</h2>
+<ul>
+<li><a href="https://github.com/landstrip/landstrip/tree/0.26.2#usage">Usage and examples</a></li>
+<li><a href="landstrip.1.html">Command manual</a> and <a href="landstrip.1.html#POLICY">policy reference</a></li>
+<li><a href="https://github.com/landstrip/landstrip/tree/0.26.2/packages/pi-landstrip">Pi</a> and <a href="https://github.com/landstrip/landstrip/tree/0.26.2/packages/opencode-landstrip">OpenCode</a> extensions</li>
+<li><a href="https://github.com/landstrip/landstrip">Source code</a> and <a href="https://github.com/landstrip/landstrip/releases/tag/0.26.2">release 0.26.2</a></li>
+</ul>
+</article>
+</main>
+<footer>
+  Artwork © 2026 Jarkko Sakkinen
+  (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+  Set in <a href="https://www.nerdfonts.com/">BlexMono Nerd Font</a>,
+  based on <a href="https://github.com/IBM/plex">IBM Plex Mono</a>
+  © 2017 IBM Corp. (<a href="https://openfontlicense.org/open-font-license-official-text/">SIL OFL 1.1</a>).
+</footer>
+
+  </body>
+</html>
