@@ -57,27 +57,24 @@
     <main class="home">
   <img src="landstrip.png" width="1024" height="1024" alt="">
   <article><h1><img src="logo.png" width="800" height="144" alt="Landstrip"></h1>
-<p>Run a command with restricted file and network access.</p>
-<p>Landstrip supports Linux, macOS and Windows.</p>
+<p>Restrict a command's file and network access on Linux, macOS or Windows.</p>
 <p>Landstrip is experimental. Use an additional isolation boundary for untrusted
 code.</p>
 <h2>Installation</h2>
 <pre><code class="language-sh">npm install --save-dev @landstrip/landstrip
 </code></pre>
 <h2>Running commands</h2>
-<p><code>landstrip run</code> waits for the command to exit. Use <code>landstrip start</code> for a
-background job. Both accept <code>--launch</code> (<code>-l</code>) with a JSON <a href="landstrip.1.html#LAUNCH">launch file</a>
-for the working directory, timeouts and <a href="landstrip.1.html#Resource_limits">resource limits</a>.</p>
+<p>Use <code>run</code> for foreground commands or <code>start</code> for background jobs. Set timeouts
+and <a href="landstrip.1.html#Resource_limits">resource limits</a> in the <a href="landstrip.1.html#LAUNCH">launch settings</a>.</p>
 <h2>Sandboxing</h2>
-<p>Use <code>--policy</code> to load a JSON <a href="landstrip.1.html#POLICY">policy</a> for file and network access. For
-YAML, add <code>--policy-format yaml</code>. Select a <a href="landstrip.1.html#SHIELDS">shield</a> with <code>--shield</code> to
-enforce the rules.</p>
+<p>Select a <a href="landstrip.1.html#SHIELDS">shield</a> to enforce an access policy. Without a shield,
+Landstrip does not enforce file or network rules.</p>
 <h2>Documentation</h2>
 <ul>
-<li><a href="https://github.com/landstrip/landstrip/tree/0.27.5#usage">Usage and examples</a></li>
+<li><a href="https://github.com/landstrip/landstrip/tree/0.27.6#usage">Usage and examples</a></li>
 <li><a href="landstrip.1.html">Command manual</a> and <a href="landstrip.1.html#POLICY">policy reference</a></li>
-<li><a href="https://github.com/landstrip/landstrip/tree/0.27.5/packages/pi-landstrip">Pi</a> and <a href="https://github.com/landstrip/landstrip/tree/0.27.5/packages/opencode-landstrip">OpenCode</a> extensions</li>
-<li><a href="https://github.com/landstrip/landstrip">Source code</a> and <a href="https://github.com/landstrip/landstrip/releases/tag/0.27.5">release 0.27.5</a></li>
+<li><a href="https://github.com/landstrip/landstrip/tree/0.27.6/packages/pi-landstrip">Pi</a> and <a href="https://github.com/landstrip/landstrip/tree/0.27.6/packages/opencode-landstrip">OpenCode</a> extensions</li>
+<li><a href="https://github.com/landstrip/landstrip">Source code</a> and <a href="https://github.com/landstrip/landstrip/releases/tag/0.27.6">release 0.27.6</a></li>
 </ul>
 </article>
 </main>

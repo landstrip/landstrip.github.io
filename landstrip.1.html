@@ -706,9 +706,9 @@
 <section class="Ss">
 <h2 class="Ss" id="Resource_limits"><a class="permalink" href="#Resource_limits">Resource
   limits</a></h2>
-<p class="Pp">Resource limits apply with or without shields. The host applies
-    each supported limit and starts the command even if some limits are
-    unavailable.</p>
+<p class="Pp">For jobs that use the host root, resource limits apply with or
+    without shields. The host applies each supported limit and starts the
+    command even if some limits are unavailable.</p>
 <dl class="Bl-tag">
   <dt id="resources.memory"><a class="permalink" href="#resources.memory"><b>resources.memory</b></a></dt>
   <dd>Specify bytes, or a string ending in <b>K</b>, <b>M</b>, <b>G</b>, or
@@ -754,13 +754,14 @@
 <h2 class="Ss" id="Private_application_tree"><a class="permalink" href="#Private_application_tree">Private
   application tree</a></h2>
 <p class="Pp">On Linux, <b>landstrip run -s container</b> accepts a pair of
-    directories instead of policy files. Use absolute host paths to disjoint
-    directory trees for <b>--runtime</b> and <b>--app</b>. <b>landstrip</b>
-    rejects symbolic links in the source paths and bind aliases on the same
-    filesystem. Each mount exposes the underlying tree up to its nested mount
-    points. Keep both trees stable throughout the run: the sandbox sees live
-    read-only views of the host files. Supported filesystems are Btrfs, EROFS,
-    ext2/3/4, F2FS, NFS, OverlayFS, SquashFS, tmpfs, and XFS.</p>
+    directories instead of policy files. This mode rejects resource limits in
+    the launch settings. Use absolute host paths to disjoint directory trees for
+    <b>--runtime</b> and <b>--app</b>. <b>landstrip</b> rejects symbolic links
+    in the source paths and bind aliases on the same filesystem. Each mount
+    exposes the underlying tree up to its nested mount points. Keep both trees
+    stable throughout the run: the sandbox sees live read-only views of the host
+    files. Supported filesystems are Btrfs, EROFS, ext2/3/4, F2FS, NFS,
+    OverlayFS, SquashFS, tmpfs, and XFS.</p>
 <p class="Pp">Use absolute guest paths for the program and <b>execution.cwd</b>.
     <b>landstrip</b> accepts native ELF executables and rejects attached
     policies. The working directory defaults to <i>/app</i>. The fresh root
@@ -1109,7 +1110,7 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-24</td>
-    <td class="foot-os">landstrip 0.27.5</td>
+    <td class="foot-os">landstrip 0.27.6</td>
   </tr>
 </table>
 
@@ -1117,9 +1118,9 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.5/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.6/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.5/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.6/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
