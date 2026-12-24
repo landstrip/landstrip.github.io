@@ -77,10 +77,40 @@
     <td>[<span class="Op"><b>--debug</b>]</span> <b>run</b> [<b>-s</b>
       <i>shield</i>]... [<b>-p</b> <i>file</i>]...
       [<span class="Op"><b>--policy-format</b> <i>format</i>]</span>
+      [<span class="Op"><b>--policy-root</b> <i>dir</i>]</span>
       [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
       [<span class="Op"><b>--monitor</b> <i>endpoint</i>]</span>
-      [<b>--inherit</b> <i>fd</i>]... [<b>--</b>] <i>program</i>
-      [<i>arg</i>...]</td>
+      [<span class="Op"><b>--job-id</b> <i>id</i>]</span>
+      [<span class="Op"><b>--owner-pid</b> <i>pid</i>]</span>
+      [<span class="Op"><b>--detached</b>]</span>
+      [<span class="Op"><b>--timeout-ms</b> <i>ms</i>]</span>
+      [<span class="Op"><b>--grace-ms</b> <i>ms</i>]</span> [<b>--inherit</b>
+      <i>fd</i>]... [<span class="Op"><b>--env-fd</b> <i>fd</i>]</span>
+      [<b>--</b>] <i>program</i> [<i>arg</i>...]</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td><b>start</b> [<b>-s</b> <i>shield</i>]... [<span class="Op"><b>-p</b>
+      <i>file</i>]</span> [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>--owner-pid</b> <i>pid</i>]</span>
+      [<span class="Op"><b>--timeout-ms</b> <i>ms</i>]</span>
+      [<span class="Op"><b>--grace-ms</b> <i>ms</i>]</span>
+      [<span class="Op"><b>--output</b> <i>file</i>]</span> [<b>--</b>]
+      <i>program</i> [<i>arg</i>...]</td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td><b>list</b></td>
+  </tr>
+</table>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">landstrip</code></td>
+    <td><b>info</b> | <b>wait</b> | <b>stop</b> <i>id</i></td>
   </tr>
 </table>
 <table class="Nm">
@@ -100,6 +130,7 @@
     <td>[<span class="Op"><b>--debug</b>]</span> <b>check</b> [<b>-s</b>
       <i>shield</i>]... [<b>-p</b> <i>file</i>]...
       [<span class="Op"><b>--policy-format</b> <i>format</i>]</span>
+      [<span class="Op"><b>--policy-root</b> <i>dir</i>]</span>
       [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
       [<span class="Op"><b>--tool</b> <i>program</i>]</span></td>
   </tr>
@@ -109,7 +140,8 @@
     <td><code class="Nm">landstrip</code></td>
     <td>[<span class="Op"><b>--debug</b>]</span> <b>resolve</b> [<b>-p</b>
       <i>file</i>]... [<span class="Op"><b>--policy-format</b>
-      <i>format</i>]</span> [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      <i>format</i>]</span> [<span class="Op"><b>--policy-root</b>
+      <i>dir</i>]</span> [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
       [<span class="Op"><b>--tool</b> <i>program</i>]</span></td>
   </tr>
 </table>
@@ -150,7 +182,7 @@
 <p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
     standard error to the program and returns its exit status. Use
     <b>--monitor</b> to receive events from one run. Use <b>landstrip serve</b>
-    to answer local queries about the host and, on Linux, managed runs.</p>
+    to manage jobs and query the host over a local socket or named pipe.</p>
 <section class="Ss">
 <h2 class="Ss" id="Commands"><a class="permalink" href="#Commands">Commands</a></h2>
 <dl class="Bl-tag">
@@ -163,6 +195,20 @@
       remaining processes in the program's process group. On Windows, it runs
       the program in a Job Object under the caller's account. Permission
       requests require a shield.</dd>
+  <dt><b>start </b><i>program</i></dt>
+  <dd>Start a background job and return its record once the supervisor registers
+      it. Registration does not guarantee that the program has started
+      successfully. The job has no standard input. Output is discarded unless
+      redirected with <b>--output</b>.</dd>
+  <dt id="list"><a class="permalink" href="#list"><b>list</b></a></dt>
+  <dd>List running jobs, oldest first.</dd>
+  <dt id="info"><a class="permalink" href="#info"><b>info </b><i>id</i></a></dt>
+  <dd>Return a job record, including the exit status when known.</dd>
+  <dt id="wait"><a class="permalink" href="#wait"><b>wait </b><i>id</i></a></dt>
+  <dd>Wait for completion and return the final job record.</dd>
+  <dt><b>stop </b><i>id</i></dt>
+  <dd>Request cancellation. Repeated requests do not extend the grace period.
+      Use <b>wait</b> for confirmation.</dd>
   <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
   <dd>Merge and validate policies before launch. For native supervision, check
       resource limits only. With shields, also resolve paths and check that the
@@ -241,12 +287,18 @@
     </b><i>format</i></a></dt>
   <dd>Parse all inputs as <b>json</b> (the default for files) or
     <b>yaml</b>.</dd>
+  <dt id="policy~2"><a class="permalink" href="#policy~2"><b>--policy-root
+    </b><i>dir</i></a></dt>
+  <dd>Set the base for relative filesystem selectors in the merged policy,
+      including any policy attached to the executable. The default is the
+      program's working directory. A relative <i>dir</i> is relative to the
+      caller's working directory.</dd>
   <dt id="cwd"><a class="permalink" href="#cwd"><b>--cwd </b><i>dir</i></a></dt>
-  <dd>Set the program's working directory and the base for relative paths inside
-      policies. The default is the caller's working directory. On Unix,
-      <b>landstrip</b> also uses this directory to resolve relative program
-      paths and relative or empty entries in <b>PATH</b>. The caller's directory
-      remains the base for policy file names given to <b>-p</b>.</dd>
+  <dd>Set the program's working directory and the base for relative Unix socket
+      selectors in the policy. The default is the caller's working directory. On
+      Unix, <b>landstrip</b> also uses this directory to resolve relative
+      program paths and relative or empty entries in <b>PATH</b>. The caller's
+      directory remains the base for policy file names given to <b>-p</b>.</dd>
   <dt id="tool"><a class="permalink" href="#tool"><b>--tool
     </b><i>program</i></a></dt>
   <dd>For <b>check</b> and <b>resolve</b>, include the policy attached to
@@ -257,6 +309,30 @@
 <h2 class="Ss" id="Run_options"><a class="permalink" href="#Run_options">Run
   options</a></h2>
 <dl class="Bl-tag">
+  <dt id="job"><a class="permalink" href="#job"><b>--job-id
+    </b><i>id</i></a></dt>
+  <dd>Reserve an unused job ID of 32 lowercase hexadecimal digits for
+      <b>run</b>. The default is a random ID.</dd>
+  <dt id="owner"><a class="permalink" href="#owner"><b>--owner-pid
+    </b><i>pid</i></a></dt>
+  <dd>Stop the job when this process exits. The default owner of <b>run</b> is
+      its parent. A job launched with <b>start</b> has no owner unless given
+      this option.</dd>
+  <dt id="detached"><a class="permalink" href="#detached"><b>--detached</b></a></dt>
+  <dd>Run without an owner while keeping the foreground streams and waiting for
+      exit. This option conflicts with <b>--owner-pid</b>.</dd>
+  <dt id="timeout"><a class="permalink" href="#timeout"><b>--timeout-ms
+    </b><i>ms</i></a></dt>
+  <dd>Request cancellation after this many milliseconds. The value must be
+      positive. There is no timeout by default.</dd>
+  <dt id="grace"><a class="permalink" href="#grace"><b>--grace-ms
+    </b><i>ms</i></a></dt>
+  <dd>Allow this many milliseconds after a termination request before forcing
+      exit on Unix (default: 1000). Windows terminates the job directly.</dd>
+  <dt id="output"><a class="permalink" href="#output"><b>--output
+    </b><i>file</i></a></dt>
+  <dd>Capture standard output and standard error from <b>start</b> in one new
+      file. An existing file is an error.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
     </b><i>endpoint</i></a></dt>
   <dd>Connect to the caller's monitor before starting the program. A connection
@@ -275,6 +351,27 @@
       listed descriptors. The npm launcher forwards the standard streams only.
       Invoke the native executable for <b>--inherit</b> or <b>--monitor
       fd:</b><i>n</i><b>.</b></dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="env"><a class="permalink" href="#env"><b>--env-fd
+    </b><i>fd</i></a></dt>
+  <dd>Replace the program's inherited environment. On x86-64 and AArch64 Linux,
+      use with <b>run</b> without a shield or with a single container shield and
+      host roots. Specify an absolute program path and invoke the native
+      executable.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>Supply a readable pipe or connected Unix stream socket on a descriptor of
+      3 or greater, distinct from <b>--inherit</b> and <b>--monitor</b>. Write a
+      UTF-8 JSON array of pairs, each containing a name and a value as strings,
+      such as <b>'[[&quot;NAME&quot;,&quot;value&quot;]]'</b>. Use <b>[]</b> for
+      an empty environment. Names must be nonempty and unique and cannot contain
+      <b>=</b>. Names and values cannot contain NUL.</dd>
+  <dt></dt>
+  <dd>Send at most 1 MiB, including whitespace, and terminate the input with EOF
+      within five seconds. The launcher closes the descriptor before starting
+      the program.</dd>
 </dl>
 <dl class="Bl-tag">
   <dt id="runtime"><a class="permalink" href="#runtime"><b>--runtime
@@ -432,9 +529,10 @@
 <h2 class="Ss" id="Paths"><a class="permalink" href="#Paths">Paths</a></h2>
 <p class="Pp">The <b>filesystem</b> object accepts path strings and explicit
     selectors such as <b>{&quot;literal&quot;:&quot;a*b&quot;}</b> and
-    <b>{&quot;glob&quot;:&quot;**/*.pem&quot;}</b>. Relative paths start at the
-    working directory selected by <b>--cwd</b>. A leading <b>~</b> expands to
-    the user's home directory. Windows compares paths case-insensitively.</p>
+    <b>{&quot;glob&quot;:&quot;**/*.pem&quot;}</b>. Relative filesystem
+    selectors start at the program's working directory unless overridden by
+    <b>--policy-root</b>. A leading <b>~</b> expands to the user's home
+    directory. Windows compares paths case-insensitively.</p>
 <p class="Pp">Within a path component, <b>*</b> matches a sequence of characters
     and <b>?</b> matches one character. <b>**/</b> matches zero or more
     directories, so <i>**/.env</i> matches both <i>.env</i> and
@@ -603,9 +701,10 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="OUTPUT"><a class="permalink" href="#OUTPUT">OUTPUT</a></h1>
-<p class="Pp"><b>check</b>, <b>resolve</b>, <b>doctor</b>, and Windows
-    management commands write one Varlink reply to standard output. Each reply
-    consists of UTF-8 JSON followed by a NUL byte.</p>
+<p class="Pp"><b>check</b>, <b>resolve</b>, <b>doctor</b>, <b>start</b>,
+    <b>list</b>, <b>info</b>, <b>stop</b>, <b>wait</b>, and Windows management
+    commands write one Varlink reply to standard output. Each reply consists of
+    UTF-8 JSON followed by a NUL byte.</p>
 <dl class="Bl-tag">
   <dt id="check~2"><a class="permalink" href="#check~2"><b>check</b></a></dt>
   <dd>Success returns an empty <b>parameters</b> object.</dd>
@@ -617,11 +716,23 @@
       <b>parameters.shields</b> array lists the shields in activation order and
       is empty for a native check. For example, <b>-s machine -s container</b>
       produces <b>[&quot;machine&quot;,&quot;container&quot;]</b>.</dd>
+  <dt id="start"><a class="permalink" href="#start"><b>start</b>, <b>info</b>,
+    <b>wait</b></a></dt>
+  <dd>Return a record in <b>parameters.job</b>. The record includes the job ID,
+      program, state and start time.</dd>
+  <dt id="list~2"><a class="permalink" href="#list~2"><b>list</b></a></dt>
+  <dd>Return running jobs in <b>parameters.jobs</b>, oldest first.</dd>
+  <dt id="stop"><a class="permalink" href="#stop"><b>stop</b></a></dt>
+  <dd>Return an empty <b>parameters</b> object after requesting cancellation.
+      Use <b>wait</b> to confirm termination.</dd>
 </dl>
 <p class="Pp">A Varlink error reply contains an <b>error</b> name and a
-    <b>parameters</b> object from the <b>io.github.landstrip.Sandbox</b>
-    interface. System errors include the operating system and error code. Help,
-    version information, and command-line errors use plain text.</p>
+    <b>parameters</b> object. Job commands use
+    <b>io.github.landstrip.Jobs.NoSuchJob</b> for unknown IDs and
+    <b>io.github.landstrip.Jobs.JobFailed</b> for other failures. Other commands
+    use the <b>io.github.landstrip.Sandbox</b> interface. System errors include
+    the operating system and error code. Help, version information, and
+    command-line errors use plain text.</p>
 <section class="Ss">
 <h2 class="Ss" id="Monitor_protocol"><a class="permalink" href="#Monitor_protocol">Monitor
   protocol</a></h2>
@@ -690,9 +801,23 @@
     <b>io.github.landstrip.Diagnostics.DoctorFailed</b>.</p>
 </section>
 <section class="Ss">
-<h2 class="Ss" id="Linux_instances"><a class="permalink" href="#Linux_instances">Linux
-  instances</a></h2>
-<p class="Pp"><b>io.github.landstrip.Instances</b> covers shielded and
+<h2 class="Ss" id="Jobs"><a class="permalink" href="#Jobs">Jobs</a></h2>
+<p class="Pp"><b>io.github.landstrip.Jobs</b> supports Start, Run, Info, List,
+    Stop and Wait. Run starts a job and waits up to 100 milliseconds. Wait uses
+    the same limit. If the returned state is <b>running</b>, close the
+    connection and repeat Wait on a new connection to let other clients use the
+    service. Supply ownerPid to stop the job when that process exits. Closing
+    the Varlink connection does not stop the job.</p>
+<p class="Pp">The service manages the same jobs as the CLI. Keep the service
+    endpoint private: clients can launch commands with the service's privileges.
+    Job records are stored in the user's cache directory under
+    <b>landstrip-jobs</b>. Completed records are eligible for removal after 24
+    hours. Output files are not removed.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Linux_attestation"><a class="permalink" href="#Linux_attestation">Linux
+  attestation</a></h2>
+<p class="Pp"><b>io.github.landstrip.Attestation</b> covers shielded and
     unshielded runs for launchers that share the service's user and PID
     namespace. The <b>shields</b> array lists the shields in activation order
     and is empty for an unshielded run. Each launcher keeps a sealed record of
@@ -721,7 +846,9 @@
 <section class="Sh">
 <h1 class="Sh" id="EXIT_STATUS"><a class="permalink" href="#EXIT_STATUS">EXIT
   STATUS</a></h1>
-<p class="Pp"><b>run</b> returns the program's exit status. On Linux,
+<p class="Pp"><b>run</b> returns the program's exit status, 124 on timeout or
+    143 on job cancellation. The job state distinguishes cancellation and
+    timeout from a program that returns either number. On Linux,
     <b>landstrip</b> terminates and reaps remaining sandbox processes before
     returning.</p>
 <p class="Pp">For other commands and for errors before launch, the exit status
@@ -783,7 +910,7 @@ $ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
 <pre>$ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
     <b>io.github.landstrip.Diagnostics.Doctor '{}'</b>
 $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
-    <b>io.github.landstrip.Instances.List '{}'</b>
+    <b>io.github.landstrip.Jobs.List '{}'</b>
 </pre>
 <br/>
 <p class="Pp">Start the service on macOS:</p>
@@ -813,15 +940,15 @@ $ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-12-23</td>
-    <td class="foot-os">landstrip 0.26.4</td>
+    <td class="foot-date">2026-12-24</td>
+    <td class="foot-os">landstrip 0.27.0</td>
   </tr>
 </table>
 
 <footer>
-  <a href="https://github.com/landstrip/landstrip/blob/0.26.4/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  <a href="https://github.com/landstrip/landstrip/blob/0.27.0/packages/landstrip/man/man1/landstrip.1">Manual source</a>
   © 2026 Jarkko Sakkinen
-  (<a href="https://github.com/landstrip/landstrip/blob/0.26.4/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+  (<a href="https://github.com/landstrip/landstrip/blob/0.27.0/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
 </footer>
 
   </body>
