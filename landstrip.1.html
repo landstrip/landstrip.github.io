@@ -66,8 +66,8 @@
 <div class="manual-text">
 <section class="Sh">
 <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-<p class="Pp">landstrip - supervise commands with resource limits and optional
-    sandboxing</p>
+<p class="Pp">landstrip - run a command with restricted file and network
+  access</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
@@ -78,13 +78,9 @@
       <i>shield</i>]... [<b>-p</b> <i>file</i>]...
       [<span class="Op"><b>--policy-format</b> <i>format</i>]</span>
       [<span class="Op"><b>--policy-root</b> <i>dir</i>]</span>
-      [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>-l</b> <i>file</i>]</span>
       [<span class="Op"><b>--monitor</b> <i>endpoint</i>]</span>
-      [<span class="Op"><b>--job-id</b> <i>id</i>]</span>
-      [<span class="Op"><b>--owner-pid</b> <i>pid</i>]</span>
-      [<span class="Op"><b>--detached</b>]</span>
-      [<span class="Op"><b>--timeout-ms</b> <i>ms</i>]</span>
-      [<span class="Op"><b>--grace-ms</b> <i>ms</i>]</span> [<b>--inherit</b>
+      [<span class="Op"><b>--job-id</b> <i>id</i>]</span> [<b>--inherit</b>
       <i>fd</i>]... [<span class="Op"><b>--env-fd</b> <i>fd</i>]</span>
       [<b>--</b>] <i>program</i> [<i>arg</i>...]</td>
   </tr>
@@ -94,12 +90,8 @@
     <td><code class="Nm">landstrip</code></td>
     <td><b>start</b> [<span class="Op"><b>--endpoint</b> <i>endpoint</i>]</span>
       [<b>-s</b> <i>shield</i>]... [<span class="Op"><b>-p</b>
-      <i>file</i>]</span> [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
-      [<span class="Op"><b>--owner-pid</b> <i>pid</i>]</span>
-      [<span class="Op"><b>--timeout-ms</b> <i>ms</i>]</span>
-      [<span class="Op"><b>--grace-ms</b> <i>ms</i>]</span>
-      [<span class="Op"><b>--output</b> <i>file</i>]</span> [<b>--</b>]
-      <i>program</i> [<i>arg</i>...]</td>
+      <i>file</i>]</span> [<span class="Op"><b>-l</b> <i>file</i>]</span>
+      [<b>--</b>] <i>program</i> [<i>arg</i>...]</td>
   </tr>
 </table>
 <table class="Nm">
@@ -128,7 +120,7 @@
     <td><code class="Nm">landstrip</code></td>
     <td>[<span class="Op"><b>--debug</b>]</span> <b>run -s container</b>
       <b>--runtime </b><i>dir</i> <b>--app </b><i>dir</i>
-      [<span class="Op"><b>--cwd</b> <i>dir</i>]</span>
+      [<span class="Op"><b>-l</b> <i>file</i>]</span>
       [<span class="Op"><b>--monitor</b> <i>endpoint</i>]</span>
       [<span class="Op"><b>--inherit</b> <i>fd</i>]</span> [<b>--</b>]
       <i>program</i> [<i>arg</i>...]</td>
@@ -196,34 +188,36 @@
 <section class="Sh">
 <h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
 <p class="Pp"><b>landstrip</b> manages a command's process tree and applies the
-    resource limits you set. The default mode is native supervision. Use
-    <b>--policy</b> to load a policy and <b>--shield</b> to enforce its file and
-    network rules.</p>
+    resource limits you set. By default, commands run without shields. Use
+    <b>--launch</b> to set the working directory, job owner, timeouts and
+    resource limits. Use <b>--policy</b> to load an access policy and
+    <b>--shield</b> to enforce its file and network rules.</p>
 <p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
     standard error to the program and returns its exit status. Use
     <b>--monitor</b> to receive events from one run.</p>
-<p class="Pp">The commands <b>doctor</b>, <b>start</b>, <b>list</b>, <b>get</b>,
-    <b>stop</b>, and <b>wait</b> are Varlink clients. By default, each starts
-    <b>landstrip serve --stdio</b> on demand with the client's environment and
-    working directory. Use <b>--endpoint</b> after the command to connect to a
+<p class="Pp">The commands <b>doctor</b>, <b>check</b>, <b>resolve</b>,
+    <b>windows status</b>, <b>start</b>, <b>list</b>, <b>get</b>, <b>stop</b>,
+    and <b>wait</b> are Varlink clients. By default, each starts <b>landstrip
+    serve --stdio</b> on demand with the client's environment and working
+    directory. Use <b>--endpoint</b> after the command to connect to a
     persistent service instead.</p>
 <section class="Ss">
 <h2 class="Ss" id="Commands"><a class="permalink" href="#Commands">Commands</a></h2>
 <dl class="Bl-tag">
   <dt id="run"><a class="permalink" href="#run"><b>run
     </b><i>program</i></a></dt>
-  <dd>Start <i>program</i> with the supplied arguments. Native supervision uses
-      the host's process management mechanisms. On Linux, <b>landstrip</b> uses
-      user, PID, and mount namespaces and prevents the program from gaining
-      privileges during exec. On macOS, it creates a session and cleans up the
-      remaining processes in the program's process group. On Windows, it runs
-      the program in a Job Object under the caller's account. Permission
-      requests require a shield.</dd>
+  <dd>Start <i>program</i> with the supplied arguments. On Linux,
+      <b>landstrip</b> uses user, PID, and mount namespaces and prevents the
+      program from gaining privileges during exec. On macOS, it creates a
+      session and cleans up the remaining processes in the program's process
+      group. On Windows, it runs the program in a Job Object under the caller's
+      account. File and network rule enforcement and permission requests require
+      a shield.</dd>
   <dt><b>start </b><i>program</i></dt>
-  <dd>Start a background job and return its record once the supervisor registers
-      it. Registration does not guarantee that the program has started
-      successfully. The job has no standard input. Output is discarded unless
-      redirected with <b>--output</b>.</dd>
+  <dd>Register a background job and return its record. Registration does not
+      guarantee that the program has started successfully. The job has no
+      standard input. Output is discarded unless redirected with
+      <b>execution.output</b>.</dd>
   <dt id="list"><a class="permalink" href="#list"><b>list</b></a></dt>
   <dd>List running jobs, oldest first.</dd>
   <dt id="get"><a class="permalink" href="#get"><b>get </b><i>id</i></a></dt>
@@ -235,38 +229,34 @@
   <dd>Request cancellation. Repeated requests do not extend the grace period.
       Use <b>wait</b> for confirmation.</dd>
   <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
-  <dd>Merge and validate policies before launch. For native supervision, check
-      resource limits only. With shields, also resolve paths and check that the
-      host and the selected shields support the resulting policy. Linux verifies
-      cgroup controller availability at launch.</dd>
+  <dd>Without shields, check policy syntax only. With shields, also resolve
+      paths and check that the host and the selected shields support the
+      resulting policy.</dd>
   <dt id="resolve"><a class="permalink" href="#resolve"><b>resolve</b></a></dt>
   <dd>Print the merged policy with paths resolved.</dd>
   <dt id="doctor"><a class="permalink" href="#doctor"><b>doctor</b></a></dt>
-  <dd>Check whether native process supervision is available or, if shields are
-      selected, report their capabilities and availability on this host. On
-      Linux, either report includes the detected resource tier and available
-      cgroup controllers.</dd>
+  <dd>Check whether the host can run commands with the selected shields or, by
+      default, without shields. On Linux, either report includes the detected
+      resource tier and available cgroup controllers.</dd>
   <dt id="serve"><a class="permalink" href="#serve"><b>serve</b></a></dt>
   <dd>Handle Varlink requests in the foreground over standard input and output,
       a Unix socket or a Windows named pipe. Each diagnostic request selects its
       own shields. See <b>Varlink service</b>.</dd>
-  <dt id="windows"><a class="permalink" href="#windows"><b>windows
-    install</b></a></dt>
+  <dt><b>windows install</b></dt>
   <dd>Create the local accounts and network rules for <b>restricted-user</b>.
       Approve elevation as the requesting user. To upgrade a version 2
       installation, stop older processes and reinstall to remove obsolete
       firewall rules.</dd>
-  <dt id="windows~2"><a class="permalink" href="#windows~2"><b>windows
-    prepare-appcontainer</b></a></dt>
+  <dt><b>windows prepare-appcontainer</b></dt>
   <dd>Grant access to the null device and root directory lookups for both
       standard and limited AppContainers, then check both modes. This command
       requires elevation.</dd>
-  <dt id="windows~3"><a class="permalink" href="#windows~3"><b>windows
-    status</b></a></dt>
+  <dt><b>windows status</b></dt>
   <dd>Report the status of the restricted-user installation, or AppContainer
-      health on hosts using AppContainer alone.</dd>
-  <dt id="windows~4"><a class="permalink" href="#windows~4"><b>windows
-    uninstall</b></a></dt>
+      health on hosts using AppContainer alone. Use <b>--endpoint pipe:NAME</b>
+      to query a running Windows service instead of starting one over standard
+      I/O.</dd>
+  <dt><b>windows uninstall</b></dt>
   <dd>Remove the restricted-user installation.</dd>
 </dl>
 </section>
@@ -292,7 +282,7 @@
   <dt id="s"><a class="permalink" href="#s"><b>-s</b>, <b>--shield</b>
     <b><i>shield</i></b></a></dt>
   <dd>Select an isolation mechanism for <b>run</b>, <b>start</b>, <b>check</b>,
-      or <b>doctor</b>. Omit this option for native supervision. The development
+      or <b>doctor</b>. By default, no shields are selected. The development
       command <b>selftest</b> requires at least one. On macOS and Windows,
       specify at most one shield. On Linux, repeat the option to select a
       second, distinct shield in activation order. See <b>SHIELDS</b>.</dd>
@@ -311,8 +301,8 @@
       end-of-file and specify <b>--policy-format</b>.</dd>
   <dt id="policy"><a class="permalink" href="#policy"><b>--policy-format
     </b><i>format</i></a></dt>
-  <dd>Parse all inputs as <b>json</b> (the default for files) or
-    <b>yaml</b>.</dd>
+  <dd>Parse all policy inputs as <b>json</b> (the default for files) or
+      <b>yaml</b>.</dd>
   <dt id="policy~2"><a class="permalink" href="#policy~2"><b>--policy-root
     </b><i>dir</i></a></dt>
   <dd>Set the base for relative filesystem selectors in the merged policy,
@@ -320,11 +310,12 @@
       program's working directory. A relative <i>dir</i> is relative to the
       caller's working directory.</dd>
   <dt id="cwd"><a class="permalink" href="#cwd"><b>--cwd </b><i>dir</i></a></dt>
-  <dd>Set the program's working directory and the base for relative Unix socket
-      selectors in the policy. The default is the caller's working directory. On
-      Unix, <b>landstrip</b> also uses this directory to resolve relative
-      program paths and relative or empty entries in <b>PATH</b>. The caller's
-      directory remains the base for policy file names given to <b>-p</b>.</dd>
+  <dd>For <b>check</b> and <b>resolve</b>, set the program's working directory
+      and the base for relative Unix socket selectors in the policy. The default
+      is the caller's working directory. On Unix, <b>landstrip</b> also uses
+      this directory to resolve relative program paths and relative or empty
+      entries in <b>PATH</b>. The caller's directory remains the base for policy
+      file names given to <b>-p</b>.</dd>
   <dt id="tool"><a class="permalink" href="#tool"><b>--tool
     </b><i>program</i></a></dt>
   <dd>For <b>check</b> and <b>resolve</b>, include the policy attached to
@@ -334,37 +325,24 @@
 <section class="Ss">
 <h2 class="Ss" id="Run_and_job_options"><a class="permalink" href="#Run_and_job_options">Run
   and job options</a></h2>
-<p class="Pp"><b>start</b> accepts one JSON policy file with <b>-p</b> and a
-    working directory with <b>--cwd</b>.</p>
+<p class="Pp"><b>start</b> accepts one JSON policy file with <b>-p</b>.</p>
 <dl class="Bl-tag">
+  <dt id="l"><a class="permalink" href="#l"><b>-l</b>, <b>--launch</b>
+    <b><i>file</i></b></a></dt>
+  <dd>Read launch settings for <b>run</b> or <b>start</b> from a file. Specify
+      this option at most once. Callers can pass an inline JSON object prefixed
+      with <b>json:</b> instead of a file name. Both forms require strict JSON
+      and accept at most 64 KiB. See <b>LAUNCH</b>.</dd>
   <dt id="job"><a class="permalink" href="#job"><b>--job-id
     </b><i>id</i></a></dt>
   <dd>Reserve an unused job ID of 32 lowercase hexadecimal digits for
       <b>run</b>. The default is a random ID.</dd>
-  <dt id="owner"><a class="permalink" href="#owner"><b>--owner-pid
-    </b><i>pid</i></a></dt>
-  <dd>Stop the job when this process exits. The default owner of <b>run</b> is
-      its parent. A job launched with <b>start</b> has no owner unless given
-      this option.</dd>
-  <dt id="detached"><a class="permalink" href="#detached"><b>--detached</b></a></dt>
-  <dd>Run without an owner while keeping the foreground streams and waiting for
-      exit. This option conflicts with <b>--owner-pid</b>.</dd>
   <dt id="timeout"><a class="permalink" href="#timeout"><b>--timeout-ms
     </b><i>ms</i></a></dt>
-  <dd>For <b>run</b> and <b>start</b>, request cancellation after this many
-      milliseconds (must be positive). For <b>wait</b>, limit only the wait, in
-      milliseconds. Use 0 to check immediately. If the job is still running when
-      the wait expires, the command returns
-      <b>io.github.landstrip.Jobs.WaitTimeout</b> without affecting the job.
-      Neither the job nor the wait has a time limit by default.</dd>
-  <dt id="grace"><a class="permalink" href="#grace"><b>--grace-ms
-    </b><i>ms</i></a></dt>
-  <dd>Allow this many milliseconds after a termination request before forcing
-      exit on Unix (default: 1000). Windows terminates the job directly.</dd>
-  <dt id="output"><a class="permalink" href="#output"><b>--output
-    </b><i>file</i></a></dt>
-  <dd>Capture standard output and standard error from <b>start</b> in one new
-      file. An existing file is an error.</dd>
+  <dd>For <b>wait</b>, limit only the wait, in milliseconds. Use 0 to check
+      immediately. If the job is still running when the wait expires, the
+      command returns <b>io.github.landstrip.Jobs.WaitTimeout</b> without
+      affecting the job. By default there is no time limit on the wait.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
     </b><i>endpoint</i></a></dt>
   <dd>Connect to the caller's monitor before starting the program. A connection
@@ -421,12 +399,13 @@
 <dl class="Bl-tag">
   <dt id="endpoint"><a class="permalink" href="#endpoint"><b>--endpoint
     </b><i>endpoint</i></a></dt>
-  <dd>Connect <b>doctor</b>, <b>check</b>, <b>resolve</b>, or a job command to a
-      running <b>landstrip serve --listen</b> service at
-      <b>unix:</b><i>/absolute/path</i> or <b>pipe:</b><i>name</i><b>.</b> If
-      the connection fails, the command fails without starting a local service.
-      Jobs inherit the service's environment. The service resolves relative
-      paths in launch requests from its working directory.</dd>
+  <dd>Connect <b>doctor</b>, <b>check</b>, <b>resolve</b>, <b>windows
+      status</b>, or a job command to a running <b>landstrip serve --listen</b>
+      service at <b>unix:</b><i>/absolute/path</i> or
+      <b>pipe:</b><i>name</i><b>.</b> If the connection fails, the command fails
+      without starting a local service. Jobs inherit the service's environment.
+      The service resolves relative paths in launch requests from its working
+      directory.</dd>
   <dt id="stdio"><a class="permalink" href="#stdio"><b>--stdio</b></a></dt>
   <dd>Read Varlink requests from standard input and write replies to standard
       output. Use with <b>serve</b> instead of <b>--listen</b>.</dd>
@@ -545,12 +524,14 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="POLICY"><a class="permalink" href="#POLICY">POLICY</a></h1>
-<p class="Pp">A policy is a JSON or YAML object. <b>landstrip</b> merges nested
-    objects, appends unique list entries, and takes scalar values from the last
-    input that sets them. The policy attached to the executable comes last.
-    Linux and macOS store it in the <b>user.landstrip.policy</b> extended
-    attribute; Windows uses the <b>landstrip.policy</b> alternate data
-  stream.</p>
+<p class="Pp">An access policy is a JSON or YAML object. <b>landstrip</b>
+    rejects the <b>resources</b> field in all policies, including policies
+    attached to executables. Set resource limits in the launch file instead.
+    <b>landstrip</b> merges nested objects, appends unique list entries, and
+    takes scalar values from the last input that sets them. The policy attached
+    to the executable comes last. Linux and macOS store it in the
+    <b>user.landstrip.policy</b> extended attribute; Windows uses the
+    <b>landstrip.policy</b> alternate data stream.</p>
 <p class="Pp">The following policy grants writes in the working directory,
     protects files named <i>.env</i> or ending in <i>.pem</i> from writes, and
     limits reads under <i>~/.ssh</i> to <i>~/.ssh/config</i>:</p>
@@ -657,9 +638,9 @@
 <section class="Ss">
 <h2 class="Ss" id="Linux_service_manager_sockets"><a class="permalink" href="#Linux_service_manager_sockets">Linux
   service manager sockets</a></h2>
-<p class="Pp"><b>landstrip</b> reserves service manager sockets for the
-    supervisor because these services can start processes outside the sandbox.
-    It locates the sockets using <b>DBUS_SYSTEM_BUS_ADDRESS</b>,
+<p class="Pp"><b>landstrip</b> blocks sandboxed commands from accessing service
+    manager sockets because these services can start processes outside the
+    sandbox. It locates the sockets using <b>DBUS_SYSTEM_BUS_ADDRESS</b>,
     <b>DBUS_SESSION_BUS_ADDRESS</b>, and <b>XDG_RUNTIME_DIR</b>. Default
     locations include <i>/run/dbus/system_bus_socket</i>, <i>/run/systemd</i>,
     and <i>/run/user/&lt;uid&gt;</i>. <b>supervisorSockets</b> replaces this
@@ -668,12 +649,74 @@
     bus through <b>allowUnixSockets</b> or the monitor opens a proxy connection
     limited to <b>org.freedesktop.secrets</b>.</p>
 </section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="LAUNCH"><a class="permalink" href="#LAUNCH">LAUNCH</a></h1>
+<p class="Pp">The <b>--launch</b> option takes a JSON object in a file or
+    inline. Omitted fields use their defaults. For example, save this as
+    <i>build.json</i> to capture a background job's output and set a one-minute
+    time limit:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>{
+  &quot;execution&quot;: { &quot;cwd&quot;: &quot;src&quot;, &quot;output&quot;: &quot;build.log&quot; },
+  &quot;supervision&quot;: { &quot;timeoutMs&quot;: 60000, &quot;graceMs&quot;: 2000 },
+  &quot;resources&quot;: { &quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 0.5, &quot;pids&quot;: 64 }
+}
+</pre>
+<br/>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>landstrip start -l build.json -- make</b>
+</pre>
+<br/>
+<section class="Ss">
+<h2 class="Ss" id="Execution"><a class="permalink" href="#Execution">Execution</a></h2>
+<p class="Pp">The launcher resolves relative paths in <b>execution</b> from its
+    working directory for <b>run</b>. For <b>start</b>, the service resolves
+    both paths from its working directory. In the example above, the service
+    creates <i>build.log</i> alongside the <i>src</i> directory.</p>
+<dl class="Bl-tag">
+  <dt id="execution.cwd"><a class="permalink" href="#execution.cwd"><b>execution.cwd</b></a></dt>
+  <dd>Set the program's working directory. The default is the launcher's or
+      service's working directory. On Unix, this directory is also the base for
+      relative program paths, relative or empty entries in <b>PATH</b> and
+      relative Unix socket selectors in the policy. For a private application
+      tree, see <b>Private application tree</b>.</dd>
+  <dt id="execution.output"><a class="permalink" href="#execution.output"><b>execution.output</b></a></dt>
+  <dd>Capture standard output and standard error in one new file. An existing
+      file is an error. Only <b>start</b> accepts this field.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Job_ownership_and_timeouts"><a class="permalink" href="#Job_ownership_and_timeouts">Job
+  ownership and timeouts</a></h2>
+<dl class="Bl-tag">
+  <dt id="supervision.owner"><a class="permalink" href="#supervision.owner"><b>supervision.owner</b></a></dt>
+  <dd>Stop the job when its owner exits. <b>run</b> defaults to
+      <b>{&quot;mode&quot;:&quot;parent&quot;}</b>, which tracks the launcher's
+      parent. <b>start</b> rejects this mode and defaults to
+      <b>{&quot;mode&quot;:&quot;detached&quot;}</b>, which tracks no owner. A
+      detached <b>run</b> still forwards standard streams and waits for exit. To
+      track a specific process with either command, supply its PID, for example
+      <b>{&quot;mode&quot;:&quot;pid&quot;,&quot;pid&quot;:1234}</b>.</dd>
+  <dt id="supervision.timeoutMs"><a class="permalink" href="#supervision.timeoutMs"><b>supervision.timeoutMs</b></a></dt>
+  <dd>Request cancellation after this many milliseconds (a positive integer). By
+      default the job has no time limit.</dd>
+  <dt id="supervision.graceMs"><a class="permalink" href="#supervision.graceMs"><b>supervision.graceMs</b></a></dt>
+  <dd>Allow this many milliseconds after a termination request before forcing
+      exit on Unix (a nonnegative integer, default: 1000). Windows terminates
+      the job directly.</dd>
+</dl>
+</section>
 <section class="Ss">
 <h2 class="Ss" id="Resource_limits"><a class="permalink" href="#Resource_limits">Resource
   limits</a></h2>
-<p class="Pp">Resource limits apply to native supervision and shielded runs. The
-    host applies each supported limit and starts the command even if some limits
-    are unavailable.</p>
+<p class="Pp">Resource limits apply with or without shields. The host applies
+    each supported limit and starts the command even if some limits are
+    unavailable.</p>
 <dl class="Bl-tag">
   <dt id="resources.memory"><a class="permalink" href="#resources.memory"><b>resources.memory</b></a></dt>
   <dd>Specify bytes, or a string ending in <b>K</b>, <b>M</b>, <b>G</b>, or
@@ -688,17 +731,15 @@
   <dt id="resources.pids"><a class="permalink" href="#resources.pids"><b>resources.pids</b></a></dt>
   <dd>Maximum number of concurrent processes. Linux also counts threads.</dd>
 </dl>
-<p class="Pp">For example:</p>
+<p class="Pp">For example, pass a memory limit inline:</p>
 <p class="Pp">
   <br/>
 </p>
-<pre>{
-  &quot;resources&quot;: { &quot;memory&quot;: &quot;2G&quot;, &quot;cpu&quot;: 0.5, &quot;pids&quot;: 64 }
-}
+<pre>$ <b>landstrip run -l 'json:{&quot;resources&quot;:{&quot;memory&quot;:&quot;2G&quot;}}' -- uname</b>
 </pre>
 <br/>
-<p class="Pp">On Linux, <b>landstrip</b> tries the following resource tiers in
-    order:</p>
+<p class="Pp">On Linux, <b>landstrip</b> checks cgroup controller availability
+    at launch and tries the following resource tiers in order:</p>
 <dl class="Bl-tag">
   <dt id="systemd"><a class="permalink" href="#systemd"><b>systemd</b></a></dt>
   <dd>Create a transient <i>landstrip-*.scope</i> with the caller's systemd
@@ -728,7 +769,7 @@
     points. Keep both trees stable throughout the run: the sandbox sees live
     read-only views of the host files. Supported filesystems are Btrfs, EROFS,
     ext2/3/4, F2FS, NFS, OverlayFS, SquashFS, tmpfs, and XFS.</p>
-<p class="Pp">Use absolute guest paths for the program and <b>--cwd</b>.
+<p class="Pp">Use absolute guest paths for the program and <b>execution.cwd</b>.
     <b>landstrip</b> accepts native ELF executables and rejects attached
     policies. The working directory defaults to <i>/app</i>. The fresh root
     contains the application and runtime mounts, links from <i>/lib</i> and
@@ -763,19 +804,24 @@
     <b>wait</b></a></dt>
   <dd>Return a record in <b>parameters.job</b>. Each record contains <b>id</b>,
       <b>program</b>, <b>state</b>, and <b>startedUsec</b>. The fields
-      <b>exitCode</b>, <b>ownerPid</b>, and <b>output</b> are optional.</dd>
+      <b>exitCode</b>, <b>ownerPid</b>, and <b>output</b> appear only when
+    set.</dd>
   <dt id="list~2"><a class="permalink" href="#list~2"><b>list</b></a></dt>
   <dd>Return running jobs in <b>parameters.jobs</b>, oldest first.</dd>
   <dt id="stop"><a class="permalink" href="#stop"><b>stop</b></a></dt>
   <dd>Return an empty <b>parameters</b> object after requesting cancellation.
       Use <b>wait</b> to confirm termination.</dd>
+  <dt id="windows"><a class="permalink" href="#windows"><b>windows</b></a></dt>
+  <dd>Return the current status after the requested operation. Exactly one of
+      <b>parameters.appContainer</b> or <b>parameters.restrictedUser</b> is
+      present. An unhealthy result includes an <b>error</b> string in that
+      object and the command exits with status 1.</dd>
 </dl>
 <p class="Pp">A Varlink error reply contains an <b>error</b> name and a
-    <b>parameters</b> object. Job, policy and diagnostic commands report errors
-    from their respective Varlink interfaces. Windows management commands use
-    <b>io.github.landstrip.Sandbox</b>. System errors include the operating
-    system and error code. Help, version information, and command-line errors
-    use plain text.</p>
+    <b>parameters</b> object. Job, policy, diagnostic and Windows commands
+    report errors from their respective Varlink interfaces. System errors
+    include the operating system and error code. Help, version information, and
+    command-line errors use plain text.</p>
 <section class="Ss">
 <h2 class="Ss" id="Monitor_protocol"><a class="permalink" href="#Monitor_protocol">Monitor
   protocol</a></h2>
@@ -821,10 +867,11 @@
 <h2 class="Ss" id="Varlink_service"><a class="permalink" href="#Varlink_service">Varlink
   service</a></h2>
 <p class="Pp"><b>landstrip serve</b> provides Jobs, Policy and Diagnostics over
-    standard I/O and local listeners. Only a Unix socket listener on Linux also
-    provides Attestation. The listener serves multiple clients concurrently.
-    Allow only one outstanding call per connection. For example, use a second
-    connection to stop a job while waiting for it.</p>
+    standard I/O and local listeners. Windows also provides Windows.Status on
+    both transports. Linux provides Attestation only on Unix socket listeners.
+    The listener serves multiple clients concurrently. Allow only one
+    outstanding call per connection. For example, use a second connection to
+    stop a job while waiting for it.</p>
 <p class="Pp">Each request and reply consists of UTF-8 JSON followed by a NUL
     byte. Requests are limited to 64 KiB including the NUL byte. A listener
     closes the connection if the next complete request takes more than 5 seconds
@@ -842,18 +889,29 @@
     <b>org.varlink.service.GetInterfaceDescription</b> to retrieve an interface
     definition.</p>
 <p class="Pp"><b>io.github.landstrip.Diagnostics.Probe</b> requires a
-    <b>shields</b> array in activation order. Pass an empty array for native
-    supervision. Each call returns the same report as <b>doctor</b> with the
-    requested shields. A failed host check returns <b>ok=false</b> and an error
-    message. A probe that times out after 5 seconds or otherwise fails to
-    produce a report returns
-  <b>io.github.landstrip.Diagnostics.ProbeFailed</b>.</p>
+    <b>shields</b> array in activation order. Pass an empty array to check the
+    host without shields. Each call returns the same report as <b>doctor</b>
+    with the requested shields. A failed host check returns <b>ok=false</b> and
+    an error message. A probe that times out after 5 seconds or otherwise fails
+    to produce a report returns
+    <b>io.github.landstrip.Diagnostics.ProbeFailed</b>.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Windows_status"><a class="permalink" href="#Windows_status">Windows
+  status</a></h2>
+<p class="Pp"><b>io.github.landstrip.Windows.Status</b> accepts no arguments and
+    returns the same report as <b>windows status</b>. The restricted-user report
+    includes the installation version, completion state, account counts, proxy
+    port range, runner path and health checks. If the service cannot obtain a
+    report, it returns <b>io.github.landstrip.Windows.Failed</b>.</p>
+<p class="Pp"><b>install</b>, <b>prepare-appcontainer</b> and <b>uninstall</b>
+    run locally and do not accept <b>--endpoint</b>.</p>
 </section>
 <section class="Ss">
 <h2 class="Ss" id="Policy"><a class="permalink" href="#Policy">Policy</a></h2>
 <p class="Pp"><b>io.github.landstrip.Policy.Check</b> validates a policy with
-    the requested <b>shields</b> in activation order. Pass an empty array for
-    native supervision. <b>io.github.landstrip.Policy.Resolve</b> returns the
+    the requested <b>shields</b> in activation order. An empty array checks
+    policy syntax only. <b>io.github.landstrip.Policy.Resolve</b> returns the
     effective policy without probing the host. Both methods require an
     <b>input</b> object containing an absolute <b>cwd</b> and an ordered
     <b>sources</b> array. Each source specifies a <b>format</b> (<b>json</b> or
@@ -879,23 +937,27 @@
 <dl class="Bl-tag">
   <dt id="Start"><a class="permalink" href="#Start"><b>Start</b></a></dt>
   <dd>Supply the required string <b>program</b> directly in <b>parameters</b>.
-      Optional fields in the same object are <b>args</b>, <b>cwd</b>,
-      <b>shields</b>, <b>policy</b>, <b>timeoutMs</b>, <b>graceMs</b>,
-      <b>ownerPid</b>, and <b>output</b>. For example, append a NUL byte to this
-      request:</dd>
+      The same object can also contain <b>args</b>, <b>shields</b>,
+      <b>policy</b> (a JSON policy file path) and <b>launch</b>. The
+      <b>launch</b> object accepts the same settings as <b>start --launch</b>.
+      Send <b>launch.resources.memory</b> as an integer number of bytes. For
+      example, append a NUL byte to this request:</dd>
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
   <dd>
     <pre>{&quot;method&quot;:&quot;io.github.landstrip.Jobs.Start&quot;,
- &quot;parameters&quot;:{&quot;program&quot;:&quot;uname&quot;,&quot;args&quot;:[&quot;-s&quot;]}}
+ &quot;parameters&quot;:{&quot;program&quot;:&quot;uname&quot;,&quot;args&quot;:[&quot;-s&quot;],
+   &quot;launch&quot;:{&quot;execution&quot;:{&quot;output&quot;:&quot;host.log&quot;},
+             &quot;resources&quot;:{&quot;memory&quot;:134217728}}}}
     </pre>
   </dd>
   <dt></dt>
-  <dd>The service returns <b>parameters.job</b> as soon as the supervisor
-      registers the job. It does not wait for the program to start successfully.
-      The supervisor manages the job even after the connection closes. Set
-      <b>ownerPid</b> to stop the job when that process exits.</dd>
+  <dd>The service returns <b>parameters.job</b> as soon as Landstrip registers
+      the job. The program can still fail to start. Closing the connection does
+      not stop the job. Jobs are detached by default. To stop a job when a
+      specific process exits, use the <b>pid</b> mode of
+      <b>launch.supervision.owner</b>.</dd>
 </dl>
 <dl class="Bl-tag">
   <dt id="List"><a class="permalink" href="#List"><b>List</b></a></dt>
@@ -1036,11 +1098,13 @@ $ <b>landstrip list --endpoint &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;<
 <pre>$ <b>landstrip serve --listen &quot;unix:${TMPDIR%/}/landstrip.sock&quot;</b>
 </pre>
 <br/>
-<p class="Pp">Start the service on Windows:</p>
+<p class="Pp">On Windows, start the service and query its status from another
+    terminal:</p>
 <p class="Pp">
   <br/>
 </p>
 <pre>$ <b>landstrip serve --listen pipe:landstrip</b>
+$ <b>landstrip windows status --endpoint pipe:landstrip</b>
 </pre>
 <br/>
 </section>
@@ -1056,14 +1120,14 @@ $ <b>landstrip list --endpoint &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;<
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-24</td>
-    <td class="foot-os">landstrip 0.27.1</td>
+    <td class="foot-os">landstrip 0.27.2</td>
   </tr>
 </table>
 
 <footer>
-  <a href="https://github.com/landstrip/landstrip/blob/0.27.1/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  <a href="https://github.com/landstrip/landstrip/blob/0.27.2/packages/landstrip/man/man1/landstrip.1">Manual source</a>
   © 2026 Jarkko Sakkinen
-  (<a href="https://github.com/landstrip/landstrip/blob/0.27.1/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+  (<a href="https://github.com/landstrip/landstrip/blob/0.27.2/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
 </footer>
 
   </body>
