@@ -195,12 +195,9 @@
 <p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
     standard error to the program and returns its exit status. Use
     <b>--monitor</b> to receive events from one run.</p>
-<p class="Pp">The commands <b>doctor</b>, <b>check</b>, <b>resolve</b>,
-    <b>windows status</b>, <b>start</b>, <b>list</b>, <b>get</b>, <b>stop</b>,
-    and <b>wait</b> are Varlink clients. By default, each starts <b>landstrip
-    serve --stdio</b> on demand with the client's environment and working
-    directory. Use <b>--endpoint</b> after the command to connect to a
-    persistent service instead.</p>
+<p class="Pp">By default, Varlink clients start <b>landstrip serve --stdio</b>
+    on demand with the client's environment and working directory. See
+    <b>Service options</b> for commands that accept a persistent endpoint.</p>
 <section class="Ss">
 <h2 class="Ss" id="Commands"><a class="permalink" href="#Commands">Commands</a></h2>
 <dl class="Bl-tag">
@@ -223,8 +220,7 @@
   <dt id="get"><a class="permalink" href="#get"><b>get </b><i>id</i></a></dt>
   <dd>Return a job record, including the exit status when known.</dd>
   <dt id="wait"><a class="permalink" href="#wait"><b>wait </b><i>id</i></a></dt>
-  <dd>Wait indefinitely for the final job record unless <b>--timeout-ms</b>
-      limits the wait.</dd>
+  <dd>Wait for the final job record.</dd>
   <dt><b>stop </b><i>id</i></dt>
   <dd>Request cancellation. Repeated requests do not extend the grace period.
       Use <b>wait</b> for confirmation.</dd>
@@ -240,8 +236,7 @@
       resource tier and available cgroup controllers.</dd>
   <dt id="serve"><a class="permalink" href="#serve"><b>serve</b></a></dt>
   <dd>Handle Varlink requests in the foreground over standard input and output,
-      a Unix socket or a Windows named pipe. Each diagnostic request selects its
-      own shields. See <b>Varlink service</b>.</dd>
+      a Unix socket or a Windows named pipe. See <b>Varlink service</b>.</dd>
   <dt><b>windows install</b></dt>
   <dd>Create the local accounts and network rules for <b>restricted-user</b>.
       Approve elevation as the requesting user. To upgrade a version 2
@@ -282,10 +277,10 @@
   <dt id="s"><a class="permalink" href="#s"><b>-s</b>, <b>--shield</b>
     <b><i>shield</i></b></a></dt>
   <dd>Select an isolation mechanism for <b>run</b>, <b>start</b>, <b>check</b>,
-      or <b>doctor</b>. By default, no shields are selected. The development
-      command <b>selftest</b> requires at least one. On macOS and Windows,
-      specify at most one shield. On Linux, repeat the option to select a
-      second, distinct shield in activation order. See <b>SHIELDS</b>.</dd>
+      or <b>doctor</b>. The development command <b>selftest</b> requires at
+      least one. On macOS and Windows, specify at most one shield. On Linux,
+      repeat the option to select a second, distinct shield in activation order.
+      See <b>SHIELDS</b>.</dd>
 </dl>
 </section>
 <section class="Ss">
@@ -339,10 +334,8 @@
       <b>run</b>. The default is a random ID.</dd>
   <dt id="timeout"><a class="permalink" href="#timeout"><b>--timeout-ms
     </b><i>ms</i></a></dt>
-  <dd>For <b>wait</b>, limit only the wait, in milliseconds. Use 0 to check
-      immediately. If the job is still running when the wait expires, the
-      command returns <b>io.github.landstrip.Jobs.WaitTimeout</b> without
-      affecting the job. By default there is no time limit on the wait.</dd>
+  <dd>For <b>wait</b>, pass a wait limit in milliseconds to <b>Jobs.Wait</b>.
+      Use 0 to check immediately. By default the wait has no time limit.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
     </b><i>endpoint</i></a></dt>
   <dd>Connect to the caller's monitor before starting the program. A connection
@@ -399,9 +392,9 @@
 <dl class="Bl-tag">
   <dt id="endpoint"><a class="permalink" href="#endpoint"><b>--endpoint
     </b><i>endpoint</i></a></dt>
-  <dd>Connect <b>doctor</b>, <b>check</b>, <b>resolve</b>, <b>windows
-      status</b>, or a job command to a running <b>landstrip serve --listen</b>
-      service at <b>unix:</b><i>/absolute/path</i> or
+  <dd>Pass after <b>doctor</b>, <b>check</b>, <b>resolve</b>, <b>windows
+      status</b>, or a job command to connect to a running <b>landstrip serve
+      --listen</b> service at <b>unix:</b><i>/absolute/path</i> or
       <b>pipe:</b><i>name</i><b>.</b> If the connection fails, the command fails
       without starting a local service. Jobs inherit the service's environment.
       The service resolves relative paths in launch requests from its working
@@ -455,8 +448,7 @@
 <h1 class="Sh" id="SHIELDS"><a class="permalink" href="#SHIELDS">SHIELDS</a></h1>
 <section class="Ss">
 <h2 class="Ss" id="Linux"><a class="permalink" href="#Linux">Linux</a></h2>
-<p class="Pp">All Linux shields use user, PID, and mount namespaces. For policy
-    runs, <b>landstrip</b> checks file and network operations, blocks
+<p class="Pp">Policy runs check file and network operations, block
     <b>io_uring</b>, and can ask a monitor for a decision on a pending system
     call.</p>
 <dl class="Bl-tag">
@@ -515,10 +507,10 @@
       prepare-appcontainer</b> from an interactive session after reboot.</dd>
   <dt id="restricted~2"><a class="permalink" href="#restricted~2"><b>restricted-user</b></a></dt>
   <dd>Run the program under a separate local account with Windows Filtering
-      Platform rules. Run <b>landstrip windows install</b> before first use. The
-      account retains its existing rights, including those of the Windows Users
-      group. The policy adds file access to those rights. Set
-      <b>windows.allowAdditiveGrants</b> to true to accept this behavior.</dd>
+      Platform rules. Run <b>landstrip windows install</b> before first use.
+      File grants add to the account's existing rights, including those of the
+      Windows Users group. Set <b>windows.allowAdditiveGrants</b> to true to
+      accept this behavior.</dd>
 </dl>
 </section>
 </section>
@@ -809,8 +801,8 @@
   <dt id="list~2"><a class="permalink" href="#list~2"><b>list</b></a></dt>
   <dd>Return running jobs in <b>parameters.jobs</b>, oldest first.</dd>
   <dt id="stop"><a class="permalink" href="#stop"><b>stop</b></a></dt>
-  <dd>Return an empty <b>parameters</b> object after requesting cancellation.
-      Use <b>wait</b> to confirm termination.</dd>
+  <dd>Return an empty <b>parameters</b> object after requesting
+    cancellation.</dd>
   <dt id="windows"><a class="permalink" href="#windows"><b>windows</b></a></dt>
   <dd>Return the current status after the requested operation. Exactly one of
       <b>parameters.appContainer</b> or <b>parameters.restrictedUser</b> is
@@ -878,9 +870,10 @@
     to arrive. This limit does not apply to method execution. Job and policy
     replies are limited to 16 MiB. Requests with <b>&quot;oneway&quot;: true</b>
     receive no reply.</p>
-<p class="Pp">Press Ctrl+C to stop the service. For Unix socket listeners,
-    <b>SIGINT</b>, <b>SIGTERM</b>, and <b>SIGHUP</b> cause <b>landstrip</b> to
-    remove its socket and exit with status 0.</p>
+<p class="Pp">Press Ctrl+C to stop the service. Running jobs continue
+    independently. For Unix socket listeners, <b>SIGINT</b>, <b>SIGTERM</b>, and
+    <b>SIGHUP</b> cause <b>landstrip</b> to remove its socket and exit with
+    status 0.</p>
 </section>
 <section class="Ss">
 <h2 class="Ss" id="Diagnostics_and_introspection"><a class="permalink" href="#Diagnostics_and_introspection">Diagnostics
@@ -917,8 +910,8 @@
     <b>sources</b> array. Each source specifies a <b>format</b> (<b>json</b> or
     <b>yaml</b>) and exactly one of an absolute <b>path</b> or an inline
     <b>document</b> string. The CLI makes file paths absolute before sending
-    them and reads <b>-p -</b> from its own standard input. Inline documents
-    count toward the request limit.</p>
+    them and reads <b>-p -</b> from its own standard input. Use file paths for
+    policies that would exceed the request limit as inline documents.</p>
 <p class="Pp">Set <b>input.policyRoot</b> to an absolute directory to override
     the base for filesystem rules. Set <b>input.tool</b> to an object with
     <b>program</b> and <b>format</b> to merge the executable's policy last. The
@@ -953,11 +946,8 @@
     </pre>
   </dd>
   <dt></dt>
-  <dd>The service returns <b>parameters.job</b> as soon as Landstrip registers
-      the job. The program can still fail to start. Closing the connection does
-      not stop the job. Jobs are detached by default. To stop a job when a
-      specific process exits, use the <b>pid</b> mode of
-      <b>launch.supervision.owner</b>.</dd>
+  <dd>The service returns <b>parameters.job</b> on registration, before startup
+      is confirmed. Closing the connection does not stop the job.</dd>
 </dl>
 <dl class="Bl-tag">
   <dt id="List"><a class="permalink" href="#List"><b>List</b></a></dt>
@@ -971,11 +961,9 @@
   <dt id="Wait"><a class="permalink" href="#Wait"><b>Wait </b><i>id</i><b>
     [</b><i>timeoutMs</i><b>]</b></a></dt>
   <dd>Return <b>parameters.job</b> only when the state is <b>exited</b>,
-      <b>stopped</b>, <b>timedOut</b>, or <b>failed</b>. Set <b>timeoutMs</b> to
-      limit the wait in milliseconds, use 0 to check immediately, or omit it to
-      wait indefinitely. If the wait expires, the service returns
-      <b>Jobs.WaitTimeout</b> without affecting the job. The <b>timedOut</b>
-      state means the job exceeded its own time limit.</dd>
+      <b>stopped</b>, <b>timedOut</b>, or <b>failed</b>. Set <b>timeoutMs</b> in
+      milliseconds (0 to check immediately, omitted to wait indefinitely). The
+      <b>timedOut</b> job state means the job exceeded its own time limit.</dd>
 </dl>
 <p class="Pp">Each of the following errors carries a string in
     <b>parameters.message</b>:</p>
@@ -983,7 +971,8 @@
   <dt id="io.github.landstrip.Jobs.NotFound"><a class="permalink" href="#io.github.landstrip.Jobs.NotFound"><b>io.github.landstrip.Jobs.NotFound</b></a></dt>
   <dd>The job ID is unknown.</dd>
   <dt id="io.github.landstrip.Jobs.WaitTimeout"><a class="permalink" href="#io.github.landstrip.Jobs.WaitTimeout"><b>io.github.landstrip.Jobs.WaitTimeout</b></a></dt>
-  <dd>The job was still running when the wait expired.</dd>
+  <dd>The wait expired while the job was still running. This error does not stop
+      the job.</dd>
   <dt id="io.github.landstrip.Jobs.Failed"><a class="permalink" href="#io.github.landstrip.Jobs.Failed"><b>io.github.landstrip.Jobs.Failed</b></a></dt>
   <dd>The service could not complete the job operation.</dd>
 </dl>
@@ -1120,14 +1109,14 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-24</td>
-    <td class="foot-os">landstrip 0.27.3</td>
+    <td class="foot-os">landstrip 0.27.4</td>
   </tr>
 </table>
 
 <footer>
-  <a href="https://github.com/landstrip/landstrip/blob/0.27.3/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+  <a href="https://github.com/landstrip/landstrip/blob/0.27.4/packages/landstrip/man/man1/landstrip.1">Manual source</a>
   © 2026 Jarkko Sakkinen
-  (<a href="https://github.com/landstrip/landstrip/blob/0.27.3/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+  (<a href="https://github.com/landstrip/landstrip/blob/0.27.4/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
 </footer>
 
   </body>
