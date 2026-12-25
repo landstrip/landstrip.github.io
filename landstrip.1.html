@@ -4,30 +4,66 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>landstrip(1)</title>
-    <link rel="icon" href="landstrip.png">
+    <link rel="icon" href="landstrip.ico" type="image/x-icon">
     <style>
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("fonts/IBMPlexSans-SemiBold-Latin1.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Mono";
+        src: url("fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
+        font-display: swap;
+      }
       body {
-        max-width: 56rem;
-        margin: clamp(2rem, 8vw, 6rem) auto;
+        max-width: 62rem;
+        margin: clamp(2rem, 6vw, 5rem) auto;
         padding: 0 1.25rem;
         color: #202832;
-        background: #fff;
-        font: 1.0625rem/1.55 system-ui, sans-serif;
+        background: #f9f8f5;
+        font: 1.0625rem/1.55 "IBM Plex Sans", system-ui, sans-serif;
       }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: #111b43;
+      }
+      .brand img { display: block; flex: none; width: clamp(3.75rem, 12vw, 6rem); height: auto; }
+      .brand p { margin: 0.4rem 0 0; }
+      .brand h1 { font-family: "IBM Plex Mono", monospace; font-size: clamp(2rem, 7vw, 3.25rem); }
       .home {
         display: grid;
-        grid-template-columns: 2fr 3fr;
-        gap: 6%;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-template-areas: "copy art";
+        gap: 2rem;
+        align-items: start;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #d5dbe2;
       }
-      img { display: block; width: 100%; height: auto; }
-      h1 img { max-width: 24rem; }
+      .home article { grid-area: copy; }
+      .home article > :first-child { margin-top: 0; }
+      .home figure { grid-area: art; margin: 0; }
+      .home figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
+      .home figcaption { margin-top: 0.5rem; color: #505b67; font-size: 0.875rem; }
+      .home pre { background: #edebf3; border-radius: 0.5rem; padding: 0.75rem; }
+      .manual-home { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
       h1, h2 { line-height: 1.15; }
       h1 { margin: 0; font-size: 2.25rem; }
       h2 { margin: 1.5em 0 0.5em; font-size: 1.2rem; }
       ul { padding-left: 1.25em; margin: 0; }
       a { color: #254a89; text-underline-offset: 0.16em; }
       pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-      code { font-size: 0.9rem; }
+      pre, code { font-family: "IBM Plex Mono", monospace; font-size: 0.9rem; }
       .head { display: none; }
       .manual-text { overflow-wrap: anywhere; }
       .manual-text td { vertical-align: top; }
@@ -48,13 +84,17 @@
         font-size: 0.875rem;
       }
       @media (max-width: 46rem) {
-        .home { display: block; }
-        .home > img { max-width: 16rem; margin-bottom: 1.5rem; }
+        .home { grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "copy"; }
+        .home figure { max-width: 26rem; }
       }
     </style>
   </head>
   <body>
-    <nav><a href="index.html">Landstrip</a></nav>
+    <nav>
+  <a class="manual-home" href="index.html">
+    <img src="landstrip-shield.png" width="32" height="32" alt=""> Landstrip
+  </a>
+</nav>
 <h1>landstrip(1)</h1>
 <table class="head">
   <tr>
@@ -203,21 +243,21 @@
       user, PID, and mount namespaces and prevents the program from gaining
       privileges during exec. On macOS, it creates a session and cleans up the
       remaining processes in the program's process group. On Windows, it runs
-      the program in a Job Object under the caller's account.</dd>
+      the program in a Job Object. An unshielded program runs under the caller's
+      account; the <b>restricted-user</b> shield uses a separate local
+    account.</dd>
   <dt><b>start </b><i>program</i></dt>
-  <dd>Register a background job and return its record. Registration does not
-      guarantee that the program has started successfully. The job has no
-      standard input. Output is discarded unless redirected with
-      <b>execution.output</b>.</dd>
+  <dd>Register a background job and return its record without confirming
+      startup. The job has no standard input. Output is discarded unless
+      redirected with <b>execution.output</b>.</dd>
   <dt id="list"><a class="permalink" href="#list"><b>list</b></a></dt>
   <dd>List running jobs, oldest first.</dd>
   <dt id="get"><a class="permalink" href="#get"><b>get </b><i>id</i></a></dt>
-  <dd>Return a job record, including the exit status when known.</dd>
+  <dd>Look up a running or completed job.</dd>
   <dt id="wait"><a class="permalink" href="#wait"><b>wait </b><i>id</i></a></dt>
   <dd>Wait for the final job record.</dd>
   <dt><b>stop </b><i>id</i></dt>
-  <dd>Request cancellation. Repeated requests do not extend the grace period.
-      Use <b>wait</b> for confirmation.</dd>
+  <dd>Request cancellation. Use <b>wait</b> for confirmation.</dd>
   <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
   <dd>Without shields, check policy syntax only. With shields, also resolve
       paths and check that the host and the selected shields support the
@@ -318,18 +358,18 @@
 <dl class="Bl-tag">
   <dt id="l"><a class="permalink" href="#l"><b>-l</b>, <b>--launch</b>
     <b><i>file</i></b></a></dt>
-  <dd>Read launch settings for <b>run</b> or <b>start</b> from a file. Specify
-      this option at most once. Callers can pass an inline JSON object prefixed
-      with <b>json:</b> instead of a file name. Both forms require strict JSON
-      and accept at most 64 KiB. See <b>LAUNCH</b>.</dd>
+  <dd>Read launch settings for <b>run</b> or <b>start</b> from a regular file.
+      Specify this option at most once. Callers can pass an inline JSON object
+      prefixed with <b>json:</b> instead of a file name. Both forms require
+      strict JSON and accept at most 64 KiB. See <b>LAUNCH</b>.</dd>
   <dt id="job"><a class="permalink" href="#job"><b>--job-id
     </b><i>id</i></a></dt>
   <dd>Reserve an unused job ID of 32 lowercase hexadecimal digits for
       <b>run</b>. The default is a random ID.</dd>
   <dt id="timeout"><a class="permalink" href="#timeout"><b>--timeout-ms
     </b><i>ms</i></a></dt>
-  <dd>For <b>wait</b>, pass a wait limit in milliseconds to <b>Jobs.Wait</b>.
-      Use 0 to check immediately. By default the wait has no time limit.</dd>
+  <dd>Pass a wait limit in milliseconds from <b>wait</b> to
+    <b>Jobs.Wait</b>.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
     </b><i>endpoint</i></a></dt>
   <dd>Connect to the caller's monitor before starting the program. A connection
@@ -638,8 +678,8 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="LAUNCH"><a class="permalink" href="#LAUNCH">LAUNCH</a></h1>
-<p class="Pp">The <b>--launch</b> option takes a JSON object in a file or
-    inline. Omitted fields use their defaults. For example, save this as
+<p class="Pp">The <b>--launch</b> option takes a JSON object in a regular file
+    or inline. Omitted fields use their defaults. For example, save this as
     <i>build.json</i> to capture a background job's output and set a one-minute
     time limit:</p>
 <p class="Pp">
@@ -660,10 +700,10 @@
 <br/>
 <section class="Ss">
 <h2 class="Ss" id="Execution"><a class="permalink" href="#Execution">Execution</a></h2>
-<p class="Pp">The launcher resolves relative paths in <b>execution</b> from its
-    working directory for <b>run</b>. For <b>start</b>, the service resolves
-    both paths from its working directory. In the example above, the service
-    creates <i>build.log</i> alongside the <i>src</i> directory.</p>
+<p class="Pp"><b>run</b> resolves relative execution paths from the launcher's
+    working directory; <b>start</b> uses the service's working directory. In the
+    example above, the service creates <i>build.log</i> alongside the <i>src</i>
+    directory.</p>
 <dl class="Bl-tag">
   <dt id="execution.cwd"><a class="permalink" href="#execution.cwd"><b>execution.cwd</b></a></dt>
   <dd>Set the program's working directory. The default is the launcher's or
@@ -789,15 +829,12 @@
       produces <b>[&quot;machine&quot;,&quot;container&quot;]</b>.</dd>
   <dt id="start"><a class="permalink" href="#start"><b>start</b>, <b>get</b>,
     <b>wait</b></a></dt>
-  <dd>Return a record in <b>parameters.job</b>. Each record contains <b>id</b>,
-      <b>program</b>, <b>state</b>, and <b>startedUsec</b>. The fields
-      <b>exitCode</b>, <b>ownerPid</b>, and <b>output</b> appear only when
-    set.</dd>
+  <dd>Return a record in <b>parameters.job</b>. See <b>Jobs</b> for record
+      fields and states.</dd>
   <dt id="list~2"><a class="permalink" href="#list~2"><b>list</b></a></dt>
-  <dd>Return running jobs in <b>parameters.jobs</b>, oldest first.</dd>
+  <dd>Return an array of job records in <b>parameters.jobs</b>.</dd>
   <dt id="stop"><a class="permalink" href="#stop"><b>stop</b></a></dt>
-  <dd>Return an empty <b>parameters</b> object after requesting
-    cancellation.</dd>
+  <dd>Return an empty <b>parameters</b> object.</dd>
   <dt id="windows"><a class="permalink" href="#windows"><b>windows</b></a></dt>
   <dd>Return the current status after the requested operation. Exactly one of
       <b>parameters.appContainer</b> or <b>parameters.restrictedUser</b> is
@@ -922,14 +959,17 @@
 <p class="Pp"><b>io.github.landstrip.Jobs</b> uses the reply fields described
     under <b>OUTPUT</b>. Keep the endpoint private: clients can launch commands
     with the service's privileges.</p>
+<p class="Pp">A job record contains <b>id</b>, <b>program</b>, <b>state</b>, and
+    <b>startedUsec</b>. <b>exitCode</b>, <b>ownerPid</b>, and <b>output</b>
+    appear only when set.</p>
 <dl class="Bl-tag">
   <dt id="Start"><a class="permalink" href="#Start"><b>Start</b></a></dt>
   <dd>Supply the required string <b>program</b> directly in <b>parameters</b>.
-      The same object can also contain <b>args</b>, <b>shields</b>,
-      <b>policy</b> (a JSON policy file path) and <b>launch</b>. The
-      <b>launch</b> object accepts the same settings as <b>start --launch</b>.
-      Send <b>launch.resources.memory</b> as an integer number of bytes. For
-      example, append a NUL byte to this request:</dd>
+      Optional fields are <b>args</b>, <b>shields</b>, <b>policy</b> (a JSON
+      policy file path), and <b>launch</b>. The <b>launch</b> object takes the
+      same settings as <b>start --launch</b>, but <b>launch.resources.memory</b>
+      must be an integer number of bytes. Append a NUL byte to this example
+      request:</dd>
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
@@ -941,22 +981,24 @@
     </pre>
   </dd>
   <dt></dt>
-  <dd>The service returns <b>parameters.job</b> on registration, before startup
-      is confirmed. Closing the connection does not stop the job.</dd>
+  <dd>Registration returns before startup is confirmed. Closing the connection
+      does not stop the job.</dd>
 </dl>
 <dl class="Bl-tag">
   <dt id="List"><a class="permalink" href="#List"><b>List</b></a></dt>
   <dd>List running jobs, oldest first.</dd>
   <dt id="Get"><a class="permalink" href="#Get"><b>Get </b><i>id</i></a></dt>
-  <dd>Return the record for a running or completed job.</dd>
+  <dd>Return a running or completed job's record, with its exit status when
+      known.</dd>
   <dt id="Stop"><a class="permalink" href="#Stop"><b>Stop </b><i>id</i></a></dt>
-  <dd>Request cancellation without waiting for the job to stop.</dd>
+  <dd>Request cancellation without waiting for the job to stop. Repeated
+      requests do not extend the grace period.</dd>
   <dt id="Wait"><a class="permalink" href="#Wait"><b>Wait </b><i>id</i><b>
     [</b><i>timeoutMs</i><b>]</b></a></dt>
-  <dd>Return the job record only when the state is <b>exited</b>,
-      <b>stopped</b>, <b>timedOut</b>, or <b>failed</b>. Set <b>timeoutMs</b> in
-      milliseconds (0 to check immediately, omitted to wait indefinitely). The
-      <b>timedOut</b> job state means the job exceeded its own time limit.</dd>
+  <dd>Return the final job record (state <b>exited</b>, <b>stopped</b>,
+      <b>timedOut</b>, or <b>failed</b>). Set <b>timeoutMs</b> in milliseconds
+      (0 to check immediately, omitted to wait indefinitely). A job becomes
+      <b>timedOut</b> when it exceeds its own <b>supervision.timeoutMs</b>.</dd>
 </dl>
 <p class="Pp">Each of the following errors carries a string in
     <b>parameters.message</b>:</p>
@@ -1057,27 +1099,24 @@ $ <b>landstrip run -s seatbelt -p policy.json -- cksum policy.json</b>
     <b>--app /opt/demo -- /app/bin/demo</b>
 </pre>
 <br/>
-<p class="Pp">Start the service on Linux:</p>
+<p class="Pp">Start the service on Linux or macOS:</p>
 <p class="Pp">
   <br/>
 </p>
-<pre>$ <b>landstrip serve --listen &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;</b>
+<pre># Linux
+$ <b>landstrip serve --listen &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;</b>
+# macOS
+$ <b>landstrip serve --listen &quot;unix:${TMPDIR%/}/landstrip.sock&quot;</b>
 </pre>
 <br/>
-<p class="Pp">In another terminal, check the host and list running jobs:</p>
+<p class="Pp">On Linux, check the host and list running jobs from another
+    terminal:</p>
 <p class="Pp">
   <br/>
 </p>
 <pre>$ <b>varlinkctl call &quot;$XDG_RUNTIME_DIR/landstrip.sock&quot; \</b>
     <b>io.github.landstrip.Diagnostics.Probe '{&quot;shields&quot;:[&quot;container&quot;]}'</b>
 $ <b>landstrip list --endpoint &quot;unix:$XDG_RUNTIME_DIR/landstrip.sock&quot;</b>
-</pre>
-<br/>
-<p class="Pp">Start the service on macOS:</p>
-<p class="Pp">
-  <br/>
-</p>
-<pre>$ <b>landstrip serve --listen &quot;unix:${TMPDIR%/}/landstrip.sock&quot;</b>
 </pre>
 <br/>
 <p class="Pp">On Windows, start the service and query its status from another
@@ -1102,7 +1141,7 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-25</td>
-    <td class="foot-os">landstrip 0.27.7</td>
+    <td class="foot-os">landstrip 0.27.8</td>
   </tr>
 </table>
 
@@ -1110,18 +1149,21 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.7/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.8/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.7/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.8/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
-        <a href="logo.png">Landstrip wordmark</a> and
-        <a href="landstrip.png">Vieras</a> © 2026 Jarkko Sakkinen
+        <a href="landstrip-shield.png">Shield</a>, <a href="landstrip.ico">favicon</a>,
+        <a href="landstrip-mokkivieras.svg">Mökkivieras</a>, <a href="landstrip.png">Vieras PNG</a>
+        and <a href="logo.png">wordmark</a> © 2026 Jarkko Sakkinen
         (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
-        The wordmark uses <a href="https://www.nerdfonts.com/">BlexMono Nerd Font</a>,
-        based on <a href="https://github.com/IBM/plex">IBM Plex Mono</a> © 2017 IBM Corp.
-        (<a href="https://openfontlicense.org/open-font-license-official-text/">SIL OFL 1.1</a>).
+      </div>
+      <div>
+        IBM Plex © 2017 IBM Corp. (<a href="fonts/OFL.txt">SIL OFL 1.1</a>).
+        The PNG wordmark uses <a href="https://www.nerdfonts.com/">BlexMono Nerd Font</a>.
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.8/ARTWORK.md">Artwork credits</a>.
       </div>
     </footer>
   </body>
