@@ -54,7 +54,6 @@
       .home article > :first-child { margin-top: 0; }
       .home figure { grid-area: art; margin: 0; }
       .home figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-      .home figcaption { margin-top: 0.5rem; color: #505b67; font-size: 0.875rem; }
       .home pre { background: #edebf3; border-radius: 0.5rem; padding: 0.75rem; }
       .manual-home { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
       h1, h2 { line-height: 1.15; }
@@ -102,7 +101,6 @@
     <figure>
       <img src="landstrip-mokkivieras.svg" width="2048" height="2048"
            alt="Väinämöinen and an alien wave to each other above a leaping fish, near a red cottage.">
-      <figcaption>Mökkivieras</figcaption>
     </figure>
     <article><p>Landstrip is experimental. Use an additional isolation boundary for untrusted
 code.</p>
@@ -112,14 +110,14 @@ code.</p>
 <h2>Running commands</h2>
 <p>Use <code>run</code> for foreground commands or <code>start</code> for background jobs. Set timeouts
 and <a href="landstrip.1.html#Resource_limits">resource limits</a> in the <a href="landstrip.1.html#LAUNCH">launch settings</a>.</p>
-<p>Select a <a href="landstrip.1.html#SHIELDS">shield</a> to enforce an access policy. Without a shield,
-Landstrip does not enforce file or network rules.</p>
+<p>Select an <a href="landstrip.1.html#SHIELDS">OS-backed sandbox</a> to apply an access policy. Without a
+sandbox, Landstrip does not enforce file or network rules.</p>
 <h2>Documentation</h2>
 <ul>
-<li><a href="https://github.com/landstrip/landstrip/tree/0.27.8#usage">Usage and examples</a></li>
+<li><a href="https://github.com/landstrip/landstrip/tree/1.9.9#usage">Usage and examples</a></li>
 <li><a href="landstrip.1.html">Command manual</a> and <a href="landstrip.1.html#POLICY">policy reference</a></li>
-<li><a href="https://github.com/landstrip/landstrip/tree/0.27.8/packages/pi-landstrip">Pi</a> and <a href="https://github.com/landstrip/landstrip/tree/0.27.8/packages/opencode-landstrip">OpenCode</a> extensions</li>
-<li><a href="https://github.com/landstrip/landstrip">Source code</a> and <a href="https://github.com/landstrip/landstrip/releases/tag/0.27.8">release 0.27.8</a></li>
+<li><a href="https://github.com/landstrip/landstrip/tree/1.9.9/packages/pi-landstrip">Pi</a> and <a href="https://github.com/landstrip/landstrip/tree/1.9.9/packages/opencode-landstrip">OpenCode</a> extensions</li>
+<li><a href="https://github.com/landstrip/landstrip">Source code</a> and <a href="https://github.com/landstrip/landstrip/releases/tag/1.9.9">release 1.9.9</a></li>
 </ul>
 </article>
   </div>
@@ -128,15 +126,11 @@ Landstrip does not enforce file or network rules.</p>
     <footer>
       
       <div>
-        <a href="landstrip-shield.png">Shield</a>, <a href="landstrip.ico">favicon</a>,
-        <a href="landstrip-mokkivieras.svg">Mökkivieras</a>, <a href="landstrip.png">Vieras PNG</a>
-        and <a href="logo.png">wordmark</a> © 2026 Jarkko Sakkinen
+        <a href="https://github.com/landstrip/landstrip/blob/1.9.9/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
         (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
       </div>
       <div>
         IBM Plex © 2017 IBM Corp. (<a href="fonts/OFL.txt">SIL OFL 1.1</a>).
-        The PNG wordmark uses <a href="https://www.nerdfonts.com/">BlexMono Nerd Font</a>.
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.8/ARTWORK.md">Artwork credits</a>.
       </div>
     </footer>
   </body>
