@@ -188,28 +188,22 @@
 <section class="Sh">
 <h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
 <p class="Pp"><b>landstrip</b> manages a command's process tree and applies the
-    resource limits you set. By default, commands run without shields. Use
-    <b>--launch</b> to set the working directory, job owner, timeouts and
-    resource limits. Use <b>--policy</b> to load an access policy and
-    <b>--shield</b> to enforce its file and network rules.</p>
-<p class="Pp"><b>landstrip run</b> passes standard input, standard output, and
-    standard error to the program and returns its exit status. Use
-    <b>--monitor</b> to receive events from one run.</p>
-<p class="Pp">By default, Varlink clients start <b>landstrip serve --stdio</b>
-    on demand with the client's environment and working directory. See
-    <b>Service options</b> for commands that accept a persistent endpoint.</p>
+    resource limits you set. Commands run without shields by default. Use
+    <b>--launch</b> to configure execution and supervision, <b>--policy</b> to
+    load an access policy, and <b>--shield</b> to enforce its file and network
+    rules.</p>
 <section class="Ss">
 <h2 class="Ss" id="Commands"><a class="permalink" href="#Commands">Commands</a></h2>
 <dl class="Bl-tag">
   <dt id="run"><a class="permalink" href="#run"><b>run
     </b><i>program</i></a></dt>
-  <dd>Start <i>program</i> with the supplied arguments. On Linux,
-      <b>landstrip</b> uses user, PID, and mount namespaces and prevents the
-      program from gaining privileges during exec. On macOS, it creates a
-      session and cleans up the remaining processes in the program's process
-      group. On Windows, it runs the program in a Job Object under the caller's
-      account. File and network rule enforcement and permission requests require
-      a shield.</dd>
+  <dd>Run <i>program</i> with the supplied arguments and standard streams, then
+      return its exit status. Use <b>--monitor</b> to receive events from this
+      run. Permission requests require a shield. On Linux, <b>landstrip</b> uses
+      user, PID, and mount namespaces and prevents the program from gaining
+      privileges during exec. On macOS, it creates a session and cleans up the
+      remaining processes in the program's process group. On Windows, it runs
+      the program in a Job Object under the caller's account.</dd>
   <dt><b>start </b><i>program</i></dt>
   <dd>Register a background job and return its record. Registration does not
       guarantee that the program has started successfully. The job has no
@@ -394,11 +388,11 @@
     </b><i>endpoint</i></a></dt>
   <dd>Pass after <b>doctor</b>, <b>check</b>, <b>resolve</b>, <b>windows
       status</b>, or a job command to connect to a running <b>landstrip serve
-      --listen</b> service at <b>unix:</b><i>/absolute/path</i> or
-      <b>pipe:</b><i>name</i><b>.</b> If the connection fails, the command fails
-      without starting a local service. Jobs inherit the service's environment.
-      The service resolves relative paths in launch requests from its working
-      directory.</dd>
+      --listen</b> service instead of starting <b>landstrip serve --stdio</b>
+      with the client's environment and working directory. If the connection
+      fails, no local service starts. Jobs inherit the service's environment,
+      and the service resolves relative launch paths from its working directory.
+      See <b>Endpoint syntax</b>.</dd>
   <dt id="stdio"><a class="permalink" href="#stdio"><b>--stdio</b></a></dt>
   <dd>Read Varlink requests from standard input and write replies to standard
       output. Use with <b>serve</b> instead of <b>--listen</b>.</dd>
@@ -925,9 +919,9 @@
 </section>
 <section class="Ss">
 <h2 class="Ss" id="Jobs"><a class="permalink" href="#Jobs">Jobs</a></h2>
-<p class="Pp"><b>io.github.landstrip.Jobs</b> provides the following methods.
-    Keep the endpoint private: clients can launch commands with the service's
-    privileges.</p>
+<p class="Pp"><b>io.github.landstrip.Jobs</b> uses the reply fields described
+    under <b>OUTPUT</b>. Keep the endpoint private: clients can launch commands
+    with the service's privileges.</p>
 <dl class="Bl-tag">
   <dt id="Start"><a class="permalink" href="#Start"><b>Start</b></a></dt>
   <dd>Supply the required string <b>program</b> directly in <b>parameters</b>.
@@ -952,16 +946,14 @@
 </dl>
 <dl class="Bl-tag">
   <dt id="List"><a class="permalink" href="#List"><b>List</b></a></dt>
-  <dd>Return running jobs in <b>parameters.jobs</b>, oldest first.</dd>
+  <dd>List running jobs, oldest first.</dd>
   <dt id="Get"><a class="permalink" href="#Get"><b>Get </b><i>id</i></a></dt>
-  <dd>Return the record for a running or completed job in
-    <b>parameters.job</b>.</dd>
+  <dd>Return the record for a running or completed job.</dd>
   <dt id="Stop"><a class="permalink" href="#Stop"><b>Stop </b><i>id</i></a></dt>
-  <dd>Request cancellation and return an empty parameter object without waiting
-      for the job to stop.</dd>
+  <dd>Request cancellation without waiting for the job to stop.</dd>
   <dt id="Wait"><a class="permalink" href="#Wait"><b>Wait </b><i>id</i><b>
     [</b><i>timeoutMs</i><b>]</b></a></dt>
-  <dd>Return <b>parameters.job</b> only when the state is <b>exited</b>,
+  <dd>Return the job record only when the state is <b>exited</b>,
       <b>stopped</b>, <b>timedOut</b>, or <b>failed</b>. Set <b>timeoutMs</b> in
       milliseconds (0 to check immediately, omitted to wait indefinitely). The
       <b>timedOut</b> job state means the job exceeded its own time limit.</dd>
@@ -1109,8 +1101,8 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-12-24</td>
-    <td class="foot-os">landstrip 0.27.6</td>
+    <td class="foot-date">2026-12-25</td>
+    <td class="foot-os">landstrip 0.27.7</td>
   </tr>
 </table>
 
@@ -1118,9 +1110,9 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.6/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.7/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.6/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.7/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
