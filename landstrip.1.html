@@ -357,10 +357,8 @@
 <dl class="Bl-tag">
   <dt id="l"><a class="permalink" href="#l"><b>-l</b>, <b>--launch</b>
     <b><i>file</i></b></a></dt>
-  <dd>Read launch settings for <b>run</b> or <b>start</b> from a regular file.
-      Specify this option at most once. Callers can pass an inline JSON object
-      prefixed with <b>json:</b> instead of a file name. Both forms require
-      strict JSON and accept at most 64 KiB. See <b>LAUNCH</b>.</dd>
+  <dd>Read launch settings for <b>run</b> or <b>start</b>. Specify this option
+      at most once. See <b>LAUNCH</b>.</dd>
   <dt id="job"><a class="permalink" href="#job"><b>--job-id
     </b><i>id</i></a></dt>
   <dd>Reserve an unused job ID of 32 lowercase hexadecimal digits for
@@ -677,10 +675,11 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="LAUNCH"><a class="permalink" href="#LAUNCH">LAUNCH</a></h1>
-<p class="Pp">The <b>--launch</b> option takes a JSON object in a regular file
-    or inline. Omitted fields use their defaults. For example, save this as
-    <i>build.json</i> to capture a background job's output and set a one-minute
-    time limit:</p>
+<p class="Pp">The <b>--launch</b> option takes a regular file path or inline
+    JSON prefixed with <b>json:</b>. Both forms require a strict JSON object of
+    at most 64 KiB. Omit the option or individual fields to use defaults. For
+    example, save this as <i>build.json</i> to capture a background job's output
+    and set a one-minute time limit:</p>
 <p class="Pp">
   <br/>
 </p>
@@ -1139,8 +1138,8 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-12-25</td>
-    <td class="foot-os">landstrip 0.27.14</td>
+    <td class="foot-date">2026-12-26</td>
+    <td class="foot-os">landstrip 0.27.15</td>
   </tr>
 </table>
 
@@ -1148,13 +1147,13 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.14/crates/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.15/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.14/crates/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.15/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.14/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.15/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
         (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
       </div>
       <div>
