@@ -364,8 +364,11 @@
       <b>run</b>. The default is a random ID.</dd>
   <dt id="timeout"><a class="permalink" href="#timeout"><b>--timeout-ms
     </b><i>ms</i></a></dt>
-  <dd>Pass a wait limit in milliseconds from <b>wait</b> to
-    <b>Jobs.Wait</b>.</dd>
+  <dd>Pass a wait limit in milliseconds from <b>wait</b> to <b>Jobs.Wait</b>.
+      With <b>--endpoint</b>, the client allows this limit plus five seconds for
+      the reply, measured from when the request is written. If no complete reply
+      arrives in that time, the client reports a transport error. It does not
+      stop the job.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><b>--monitor
     </b><i>endpoint</i></a></dt>
   <dd>Connect to the caller's monitor before starting the program. A connection
@@ -1133,7 +1136,7 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 <table class="foot">
   <tr>
     <td class="foot-date">2026-12-28</td>
-    <td class="foot-os">landstrip 0.27.19</td>
+    <td class="foot-os">landstrip 0.27.20</td>
   </tr>
 </table>
 
@@ -1141,13 +1144,13 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.19/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.20/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.19/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.20/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.19/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.20/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
         (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
       </div>
       <div>
