@@ -255,7 +255,7 @@
   <dd>Look up a running or completed job.</dd>
   <dt id="wait"><a class="permalink" href="#wait"><b>wait </b><i>id</i></a></dt>
   <dd>Wait for the final job record.</dd>
-  <dt><b>stop </b><i>id</i></dt>
+  <dt id="stop"><a class="permalink" href="#stop"><b>stop </b><i>id</i></a></dt>
   <dd>Request cancellation. Use <b>wait</b> for confirmation.</dd>
   <dt id="check"><a class="permalink" href="#check"><b>check</b></a></dt>
   <dd>Without shields, check policy syntax only. With shields, also resolve
@@ -264,9 +264,9 @@
   <dt id="resolve"><a class="permalink" href="#resolve"><b>resolve</b></a></dt>
   <dd>Print the merged policy with paths resolved.</dd>
   <dt id="doctor"><a class="permalink" href="#doctor"><b>doctor</b></a></dt>
-  <dd>Check whether the host can run commands with the selected shields or, by
-      default, without shields. On Linux, either report includes the detected
-      resource tier and available cgroup controllers.</dd>
+  <dd>Check host support for the selected shields or, by default, unshielded
+      runs. Linux reports always include the resource tier and available cgroup
+      controllers.</dd>
   <dt id="serve"><a class="permalink" href="#serve"><b>serve</b></a></dt>
   <dd>Handle Varlink requests in the foreground over standard input and output,
       a Unix socket or a Windows named pipe. See <b>Varlink service</b>.</dd>
@@ -333,10 +333,9 @@
       <b>yaml</b>.</dd>
   <dt id="policy~2"><a class="permalink" href="#policy~2"><b>--policy-root
     </b><i>dir</i></a></dt>
-  <dd>Set the base for relative filesystem selectors in the merged policy,
-      including any policy attached to the executable. The default is the
-      program's working directory. A relative <i>dir</i> is relative to the
-      caller's working directory.</dd>
+  <dd>Set the base for relative filesystem selectors, including those in the
+      executable's policy. The default is the program's working directory.
+      Resolve a relative <i>dir</i> from the caller's working directory.</dd>
   <dt id="cwd"><a class="permalink" href="#cwd"><b>--cwd </b><i>dir</i></a></dt>
   <dd>For <b>check</b> and <b>resolve</b>, set the program's working directory
       and the base for relative Unix socket selectors in the policy. The default
@@ -373,16 +372,15 @@
       error aborts the launch. See <b>Monitor protocol</b>.</dd>
   <dt id="inherit"><a class="permalink" href="#inherit"><b>--inherit
     </b><i>fd</i></a></dt>
-  <dd>On Linux and macOS, pass an open descriptor to the program at its original
-      number. Specify distinct descriptor numbers of 3 or greater. Repeat the
-      option to pass more than one descriptor in a host-root run. Reserve a
-      separate descriptor for the monitor.</dd>
+  <dd>On Linux and macOS, pass an open descriptor at its original number (3 or
+      greater) in addition to the three standard streams. For host-root runs,
+      repeat the option with distinct descriptor numbers. Reserve a separate
+      descriptor for the monitor.</dd>
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
   <dd>Inherited descriptors grant access to open resources independently of path
-      and network rules. The program inherits the three standard streams and the
-      listed descriptors. The npm launcher forwards the standard streams only.
+      and network rules. The npm launcher forwards only the standard streams.
       Invoke the native executable for <b>--inherit</b> or <b>--monitor
       fd:</b><i>n</i><b>.</b></dd>
 </dl>
@@ -398,9 +396,9 @@
   <dt></dt>
   <dd>Supply a readable pipe or connected Unix stream socket on a descriptor of
       3 or greater, distinct from <b>--inherit</b> and <b>--monitor</b>. Write a
-      UTF-8 JSON array of pairs, each containing a name and a value as strings,
-      such as <b>'[[&quot;NAME&quot;,&quot;value&quot;]]'</b>. Use <b>[]</b> for
-      an empty environment. Names must be nonempty and unique and cannot contain
+      UTF-8 JSON array of name and value string pairs, such as
+      <b>'[[&quot;NAME&quot;,&quot;value&quot;]]'</b>. Use <b>[]</b> for an
+      empty environment. Names must be nonempty and unique and cannot contain
       <b>=</b>. Names and values cannot contain NUL.</dd>
   <dt></dt>
   <dd>Send at most 1 MiB, including whitespace, and terminate the input with EOF
@@ -425,11 +423,11 @@
     </b><i>endpoint</i></a></dt>
   <dd>Pass after <b>doctor</b>, <b>check</b>, <b>resolve</b>, <b>windows
       status</b>, or a job command to connect to a running <b>landstrip serve
-      --listen</b> service instead of starting <b>landstrip serve --stdio</b>
-      with the client's environment and working directory. If the connection
-      fails, no local service starts. Jobs inherit the service's environment,
-      and the service resolves relative launch paths from its working directory.
-      See <b>Endpoint syntax</b>.</dd>
+      --listen</b> service. Only clients without this option start <b>landstrip
+      serve --stdio</b> with their own environment and working directory. There
+      is no fallback on connection failure. Jobs inherit the service's
+      environment. The service resolves relative launch paths from its working
+      directory. See <b>Endpoint syntax</b>.</dd>
   <dt id="stdio"><a class="permalink" href="#stdio"><b>--stdio</b></a></dt>
   <dd>Read Varlink requests from standard input and write replies to standard
       output. Use with <b>serve</b> instead of <b>--listen</b>.</dd>
@@ -438,7 +436,8 @@
   <dd>Create a local listener for <b>serve</b>. On Unix, choose a new socket
       path in a private directory. <b>landstrip</b> creates the socket with mode
       0600 and exits with an error if the path exists. On Windows, the pipe
-      accepts local connections from the current user.</dd>
+      accepts local connections from the current user. Keep the endpoint
+      private: clients can launch commands with the service's privileges.</dd>
 </dl>
 </section>
 <section class="Ss">
@@ -526,7 +525,8 @@
       characters (0x00 through 0x1f), and DEL (0x7f).</dd>
 </dl>
 <p class="Pp">Programs can use <b>AF_ROUTE</b> sockets for route and interface
-    discovery.</p>
+    discovery. They can also read the host's DNS and network configuration even
+    when network access is blocked.</p>
 </section>
 <section class="Ss">
 <h2 class="Ss" id="Windows"><a class="permalink" href="#Windows">Windows</a></h2>
@@ -547,17 +547,16 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="POLICY"><a class="permalink" href="#POLICY">POLICY</a></h1>
-<p class="Pp">An access policy is a JSON or YAML object. <b>landstrip</b>
-    rejects the <b>resources</b> field in all policies, including policies
-    attached to executables. Set resource limits in the launch file instead.
-    <b>landstrip</b> merges nested objects, appends unique list entries, and
-    takes scalar values from the last input that sets them. The policy attached
-    to the executable comes last. Linux and macOS store it in the
+<p class="Pp">An access policy is a JSON or YAML object. <b>landstrip</b> merges
+    nested objects, appends unique list entries, and uses the last value of each
+    scalar. The executable's policy comes last. Linux and macOS store it in the
     <b>user.landstrip.policy</b> extended attribute; Windows uses the
     <b>landstrip.policy</b> alternate data stream.</p>
-<p class="Pp">The following policy grants writes in the working directory,
-    protects files named <i>.env</i> or ending in <i>.pem</i> from writes, and
-    limits reads under <i>~/.ssh</i> to <i>~/.ssh/config</i>:</p>
+<p class="Pp">Set resource limits in the launch file. <b>landstrip</b> rejects
+    <b>resources</b> in any policy, including one attached to an executable.</p>
+<p class="Pp">This policy permits writes in the working directory except to
+    files named <i>.env</i> or ending in <i>.pem</i>. It limits reads under
+    <i>~/.ssh</i> to <i>~/.ssh/config</i>:</p>
 <p class="Pp">
   <br/>
 </p>
@@ -601,9 +600,8 @@
   <dt id="allowRead"><a class="permalink" href="#allowRead"><b>allowRead</b>,
     <b>denyRead</b></a></dt>
   <dd>Linux and macOS allow reads by default. Use <b>denyRead</b> to restrict a
-      tree and <b>allowRead</b> to grant exceptions within it. Read and write
-      permissions are independent. A read denial leaves write grants in
-    effect.</dd>
+      tree and <b>allowRead</b> to grant exceptions within it. Reads and writes
+      are independent: denying reads preserves write grants.</dd>
   <dt id="denyReadAlways"><a class="permalink" href="#denyReadAlways"><b>denyReadAlways</b>,
     <b>denyWriteAlways</b></a></dt>
   <dd>On Linux and macOS these rules take precedence over grants and monitor
@@ -633,6 +631,11 @@
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
+  <dd>On macOS, hostname lookups fail as unknown hosts unless
+      <b>allowNetwork</b> is true or <b>allowUnixSockets</b> lists
+      <i>/private/var/run/mDNSResponder</i>. Listing the socket lets programs
+      send data in DNS queries, bypassing the proxy.</dd>
+  <dt></dt>
   <dd><b>allowLocalBinding</b> permits local TCP and UDP binds and connections.
       <b>allowUnixSockets</b> grants access to the listed Unix socket paths.
       <b>allowAllUnixSockets</b> grants access to all such paths subject to the
@@ -645,10 +648,9 @@
       loopback port.</dd>
   <dt id="Windows:~2"><a class="permalink" href="#Windows:~2"><b>Windows:
     restricted-user</b></a></dt>
-  <dd>Choose a proxy port from the range reserved by <b>landstrip windows
-      install</b> (default 60080-60111). Set <b>httpProxyPort</b> or
-      <b>socksProxyPort</b> to that port. For example, the following policy
-      allows loopback TCP connections only to port 60080:</dd>
+  <dd>Set <b>httpProxyPort</b> or <b>socksProxyPort</b> to a port reserved by
+      <b>landstrip windows install</b> (default 60080-60111). For example, to
+      allow loopback TCP connections only to port 60080:</dd>
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
@@ -675,11 +677,11 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="LAUNCH"><a class="permalink" href="#LAUNCH">LAUNCH</a></h1>
-<p class="Pp">The <b>--launch</b> option takes a regular file path or inline
-    JSON prefixed with <b>json:</b>. Both forms require a strict JSON object of
-    at most 64 KiB. Omit the option or individual fields to use defaults. For
-    example, save this as <i>build.json</i> to capture a background job's output
-    and set a one-minute time limit:</p>
+<p class="Pp"><b>--launch</b> accepts a regular file path or inline JSON
+    prefixed with <b>json:</b>. Both require a strict JSON object of at most 64
+    KiB. Omit the option or individual fields to use defaults. Save this example
+    as <i>build.json</i> to capture a background job's output and set a
+    one-minute time limit:</p>
 <p class="Pp">
   <br/>
 </p>
@@ -700,8 +702,7 @@
 <h2 class="Ss" id="Execution"><a class="permalink" href="#Execution">Execution</a></h2>
 <p class="Pp"><b>run</b> resolves relative execution paths from the launcher's
     working directory; <b>start</b> uses the service's working directory. In the
-    example above, the service creates <i>build.log</i> alongside the <i>src</i>
-    directory.</p>
+    example, the service creates <i>build.log</i> alongside <i>src</i>.</p>
 <dl class="Bl-tag">
   <dt id="execution.cwd"><a class="permalink" href="#execution.cwd"><b>execution.cwd</b></a></dt>
   <dd>Set the program's working directory. The default is the launcher's or
@@ -710,8 +711,8 @@
       relative Unix socket selectors in the policy. For a private application
       tree, see <b>Private application tree</b>.</dd>
   <dt id="execution.output"><a class="permalink" href="#execution.output"><b>execution.output</b></a></dt>
-  <dd>Capture standard output and standard error in one new file. An existing
-      file is an error. Only <b>start</b> accepts this field.</dd>
+  <dd>Capture standard output and error in one new file (<b>start</b> only). An
+      existing file is an error.</dd>
 </dl>
 </section>
 <section class="Ss">
@@ -738,9 +739,8 @@
 <section class="Ss">
 <h2 class="Ss" id="Resource_limits"><a class="permalink" href="#Resource_limits">Resource
   limits</a></h2>
-<p class="Pp">For jobs that use the host root, resource limits apply with or
-    without shields. The host applies each supported limit and starts the
-    command even if some limits are unavailable.</p>
+<p class="Pp">For host-root jobs, the host enforces each supported limit with or
+    without shields. Unavailable limits do not prevent launch.</p>
 <dl class="Bl-tag">
   <dt id="resources.memory"><a class="permalink" href="#resources.memory"><b>resources.memory</b></a></dt>
   <dd>Specify bytes, or a string ending in <b>K</b>, <b>M</b>, <b>G</b>, or
@@ -815,7 +815,8 @@
     commands write one Varlink reply to standard output. Each reply consists of
     UTF-8 JSON followed by a NUL byte.</p>
 <dl class="Bl-tag">
-  <dt id="check~2"><a class="permalink" href="#check~2"><b>check</b></a></dt>
+  <dt id="check~2"><a class="permalink" href="#check~2"><b>check</b>,
+    <b>stop</b></a></dt>
   <dd>Success returns an empty <b>parameters</b> object.</dd>
   <dt id="resolve~2"><a class="permalink" href="#resolve~2"><b>resolve</b></a></dt>
   <dd><b>parameters.policy</b> contains the merged policy.</dd>
@@ -831,13 +832,11 @@
       fields and states.</dd>
   <dt id="list~2"><a class="permalink" href="#list~2"><b>list</b></a></dt>
   <dd>Return an array of job records in <b>parameters.jobs</b>.</dd>
-  <dt id="stop"><a class="permalink" href="#stop"><b>stop</b></a></dt>
-  <dd>Return an empty <b>parameters</b> object.</dd>
   <dt id="windows"><a class="permalink" href="#windows"><b>windows</b></a></dt>
-  <dd>Return the current status after the requested operation. Exactly one of
-      <b>parameters.appContainer</b> or <b>parameters.restrictedUser</b> is
-      present. An unhealthy result includes an <b>error</b> string in that
-      object and the command exits with status 1.</dd>
+  <dd>Return the status after the operation in exactly one of
+      <b>parameters.appContainer</b> or <b>parameters.restrictedUser</b>. An
+      unhealthy status includes an <b>error</b> string in that object and causes
+      exit status 1.</dd>
 </dl>
 <p class="Pp">A Varlink error reply contains an <b>error</b> name and a
     <b>parameters</b> object. Job, policy, diagnostic and Windows commands
@@ -891,15 +890,14 @@
 <p class="Pp"><b>landstrip serve</b> provides Jobs, Policy and Diagnostics over
     standard I/O and local listeners. Windows also provides Windows.Status on
     both transports. Linux provides Attestation only on Unix socket listeners.
-    The listener serves multiple clients concurrently. Allow only one
-    outstanding call per connection. For example, use a second connection to
-    stop a job while waiting for it.</p>
-<p class="Pp">Each request and reply consists of UTF-8 JSON followed by a NUL
-    byte. Requests are limited to 64 KiB including the NUL byte. A listener
-    closes the connection if the next complete request takes more than 5 seconds
-    to arrive. This limit does not apply to method execution. Job and policy
-    replies are limited to 16 MiB. Requests with <b>&quot;oneway&quot;: true</b>
-    receive no reply.</p>
+    Listeners serve concurrent clients, but each connection allows only one
+    outstanding call. For example, use a second connection to stop a job while
+    waiting for it.</p>
+<p class="Pp">Requests and replies use NUL-terminated UTF-8 JSON. Requests are
+    limited to 64 KiB including the NUL. Job and policy replies are limited to
+    16 MiB. Listeners close the connection unless the next complete request
+    arrives within 5 seconds. This deadline does not apply to method execution.
+    Requests with <b>&quot;oneway&quot;: true</b> receive no reply.</p>
 <p class="Pp">Press Ctrl+C to stop the service. Running jobs continue
     independently. For Unix socket listeners, <b>SIGINT</b>, <b>SIGTERM</b>, and
     <b>SIGHUP</b> cause <b>landstrip</b> to remove its socket and exit with
@@ -912,11 +910,10 @@
     <b>org.varlink.service.GetInterfaceDescription</b> to retrieve an interface
     definition.</p>
 <p class="Pp"><b>io.github.landstrip.Diagnostics.Probe</b> requires a
-    <b>shields</b> array in activation order. Pass an empty array to check the
-    host without shields. Each call returns the same report as <b>doctor</b>
-    with the requested shields. A failed host check returns <b>ok=false</b> and
-    an error message. A probe that times out after 5 seconds or otherwise fails
-    to produce a report returns
+    <b>shields</b> array in activation order (empty for an unshielded check). It
+    returns the same report as <b>doctor</b> for that selection, including
+    <b>ok=false</b> and an error message if the host fails the check. A 5-second
+    timeout or other failure to produce a report returns
     <b>io.github.landstrip.Diagnostics.ProbeFailed</b>.</p>
 </section>
 <section class="Ss">
@@ -955,19 +952,17 @@
 <section class="Ss">
 <h2 class="Ss" id="Jobs"><a class="permalink" href="#Jobs">Jobs</a></h2>
 <p class="Pp"><b>io.github.landstrip.Jobs</b> uses the reply fields described
-    under <b>OUTPUT</b>. Keep the endpoint private: clients can launch commands
-    with the service's privileges.</p>
+    under <b>OUTPUT</b>.</p>
 <p class="Pp">A job record contains <b>id</b>, <b>program</b>, <b>state</b>, and
     <b>startedUsec</b>. <b>exitCode</b>, <b>ownerPid</b>, and <b>output</b>
     appear only when set.</p>
 <dl class="Bl-tag">
   <dt id="Start"><a class="permalink" href="#Start"><b>Start</b></a></dt>
-  <dd>Supply the required string <b>program</b> directly in <b>parameters</b>.
-      Optional fields are <b>args</b>, <b>shields</b>, <b>policy</b> (a JSON
-      policy file path), and <b>launch</b>. The <b>launch</b> object takes the
-      same settings as <b>start --launch</b>, but <b>launch.resources.memory</b>
-      must be an integer number of bytes. Append a NUL byte to this example
-      request:</dd>
+  <dd><b>parameters.program</b> is a required string. Optional fields are
+      <b>args</b>, <b>shields</b>, <b>policy</b> (a JSON policy file path), and
+      <b>launch</b>. The <b>launch</b> object takes the same settings as
+      <b>start --launch</b>, but <b>launch.resources.memory</b> must be an
+      integer number of bytes. Append a NUL byte to this example request:</dd>
 </dl>
 <dl class="Bl-tag">
   <dt></dt>
@@ -998,8 +993,7 @@
       (0 to check immediately, omitted to wait indefinitely). A job becomes
       <b>timedOut</b> when it exceeds its own <b>supervision.timeoutMs</b>.</dd>
 </dl>
-<p class="Pp">Each of the following errors carries a string in
-    <b>parameters.message</b>:</p>
+<p class="Pp">These errors include a string in <b>parameters.message</b>:</p>
 <dl class="Bl-tag">
   <dt id="io.github.landstrip.Jobs.NotFound"><a class="permalink" href="#io.github.landstrip.Jobs.NotFound"><b>io.github.landstrip.Jobs.NotFound</b></a></dt>
   <dd>The job ID is unknown.</dd>
@@ -1138,8 +1132,8 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-12-26</td>
-    <td class="foot-os">landstrip 0.27.15</td>
+    <td class="foot-date">2026-12-28</td>
+    <td class="foot-os">landstrip 0.27.19</td>
   </tr>
 </table>
 
@@ -1147,13 +1141,13 @@ $ <b>landstrip windows status --endpoint pipe:landstrip</b>
     <footer>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.15/packages/landstrip/man/man1/landstrip.1">Manual source</a>
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.19/packages/landstrip/man/man1/landstrip.1">Manual source</a>
         © 2026 Jarkko Sakkinen
-        (<a href="https://github.com/landstrip/landstrip/blob/0.27.15/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
+        (<a href="https://github.com/landstrip/landstrip/blob/0.27.19/packages/landstrip/LICENSE">LGPL-2.1-or-later</a>).
       </div>
       
       <div>
-        <a href="https://github.com/landstrip/landstrip/blob/0.27.15/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
+        <a href="https://github.com/landstrip/landstrip/blob/0.27.19/ARTWORK.md">Site artwork</a> © 2026 Jarkko Sakkinen
         (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
       </div>
       <div>
