@@ -3,70 +3,51 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Published Landstrip tag
+        description: Signed site tag
         type: string
         required: true
 
 concurrency: publish-site
-permissions:
-  contents: read
+permissions: {}
+
+env:
+  VERSION: ${{ inputs.version }}
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
+  prepare:
     runs-on: ubuntu-latest
-    env:
-      LANDSTRIP_VERSION: ${{ inputs.version }}
+    permissions:
+      # GitHub only lists draft releases for callers with push access.
+      contents: write
     steps:
-      - name: Verify the release and site revision
-        id: tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [[ $LANDSTRIP_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          api=repos/landstrip/landstrip
-          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "$LANDSTRIP_VERSION"
-          tag=$(gh api "$api/git/ref/tags/$LANDSTRIP_VERSION" --jq 'select(.object.type == "tag") | .object.sha')
-          [[ $tag =~ ^[0-9a-f]{40}$ ]]
-          gh api "$api/git/tags/$tag" >tag.json
-          jq -e '.verification.verified and .tag == env.LANDSTRIP_VERSION and .object.type == "commit"' tag.json
-          jq -r .message tag.json | grep -Fx "landstrip.github.io: $GITHUB_SHA"
-          printf 'commit=%s\n' "$(jq -r .object.sha tag.json)" >>"$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: landstrip/landstrip
-          ref: ${{ steps.tag.outputs.commit }}
-          path: native
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Build and check the site
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mandoc
-          npm ci --ignore-scripts
-          LANDSTRIP_MANPAGE="$PWD/native/man/man1/landstrip.1" \
-            LANDSTRIP_SHIELD="$PWD/native/artwork/landstrip-shield.png" npm run build
+      - name: Verify the signed site tag and extract its draft archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node publish.js pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: prepare
     runs-on: ubuntu-latest
     environment: github-pages
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
-      - name: Check that the release is still current
+      - name: Require the current native release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-        run: test "$(gh api repos/landstrip/landstrip/releases/latest --jq .tag_name)" = "$VERSION"
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/landstrip/landstrip/releases/latest --jq .tag_name)" = "$VERSION"
       - uses: actions/deploy-pages@v4
