@@ -1,7 +1,7 @@
 # landstrip.github.io
 
 Build the site with Node.js 24, npm and `mandoc`. This example uses the
-manual and shield from a native Landstrip checkout at `$HOME/src/landstrip`:
+manual and shield from a Landstrip checkout at `$HOME/src/landstrip`:
 
 ```sh
 npm ci --ignore-scripts
@@ -11,7 +11,7 @@ LANDSTRIP_VERSION=0.28.0 \
   npm run build
 ```
 
-Open `dist/index.html` in a browser. All three inputs are required:
+The build requires all three inputs:
 
 - `LANDSTRIP_VERSION` sets the release number and tag used in documentation
   links. Use the same release as the manual and shield.
@@ -22,9 +22,11 @@ Open `dist/index.html` in a browser. All three inputs are required:
 
 Set `MANDOC` to override the path to `mandoc`.
 
-The build checks local links, fragment identifiers and asset references in the
-generated HTML. A broken reference fails the build before publication. External
-links are not fetched.
+## Output
+
+Open `dist/index.html` in a browser. Eleventy checks local links, fragments
+and asset references in `dist/` and fails the build on broken references.
+It does not fetch external links. Git retains past Pages deployments.
 
 ## Fonts and artwork
 
@@ -36,8 +38,3 @@ See [ARTWORK.md](ARTWORK.md) for image credits and licenses.
 
 [plex]:
   https://github.com/IBM/plex/tree/2e90fe366fdc27c12682db13e5aa20ded3d90908
-
-## Output
-
-The source tree contains Eleventy templates. The generated site lives in
-`dist/`. The Git history also retains the earlier Pages deployments.
