@@ -43,6 +43,7 @@ export default function (config) {
   config.addPassthroughCopy('src/landstrip.png');
   config.addPassthroughCopy('src/landstrip-mokkivieras.svg');
   config.addPassthroughCopy({ [shield]: 'landstrip-shield.png' });
+  config.addPassthroughCopy({ [manpage]: 'landstrip.1' });
   config.addPassthroughCopy('src/landstrip.ico');
   config.addPassthroughCopy('src/fonts');
   config.addPassthroughCopy('logo.png');

@@ -33,7 +33,7 @@ sandbox, Landstrip does not enforce file or network rules.
 [manual]: landstrip.1.html
 [launch]: landstrip.1.html#LAUNCH
 [policy]: landstrip.1.html#POLICY
-[pi]: {{repo}}/tree/{{version}}/packages/pi-landstrip
-[opencode]: {{repo}}/tree/{{version}}/packages/opencode-landstrip
+[pi]: https://github.com/landstrip/pi-landstrip
+[opencode]: https://github.com/landstrip/opencode-landstrip
 [source]: {{repo}}
 [release]: {{repo}}/releases/tag/{{version}}
