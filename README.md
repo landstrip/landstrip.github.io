@@ -41,7 +41,7 @@ an archive yourself after the build above:
 ```sh
 export VERSION=0.28.0 ASSETS="$PWD/.git/releases/0.28.0"
 mkdir -p "$ASSETS"
-tar -czf "$ASSETS/site-$VERSION.tar.gz" -C dist .
+tar --format=ustar -czf "$ASSETS/site-$VERSION.tar.gz" -C dist .
 make publish-check
 ```
 
