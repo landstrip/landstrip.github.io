@@ -1,7 +1,7 @@
 # landstrip.github.io
 
-Build the site with Node.js 24, npm and `mandoc`. This example uses the
-manual and shield from a Landstrip checkout at `$HOME/src/landstrip`:
+Eleventy builds the site and renders the Landstrip manual. Install Node.js 24,
+npm and `mandoc`. This example uses a checkout at `$HOME/src/landstrip`:
 
 ```sh
 npm ci --ignore-scripts
@@ -11,10 +11,9 @@ LANDSTRIP_VERSION=0.28.0 \
   npm run build
 ```
 
-The build requires all three inputs:
+Set all three inputs to match the same Landstrip release:
 
-- `LANDSTRIP_VERSION` sets the release number and tag used in documentation
-  links. Use the same release as the manual and shield.
+- `LANDSTRIP_VERSION` sets the release number and tag in documentation links.
 - `LANDSTRIP_MANPAGE` is the absolute path to the man page rendered as
   `dist/landstrip.1.html`. Eleventy watches this file in watch mode.
 - `LANDSTRIP_SHIELD` is the absolute path to the shield image copied to
