@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { hash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
@@ -41,12 +42,10 @@ function checkArchive(bytes) {
     `Wrong release link in ${name}`);
 }
 
-function checkMessage(message, commit, bytes) {
+function checkMessage(message, commit, digest) {
   const lines = message.split('\n');
   assert.deepEqual(lines.filter(line => line.startsWith('landstrip.github.io:')),
     [`landstrip.github.io: ${commit}`], 'Wrong site commit in tag');
-  const digest = run('shasum', ['-a', '256'], bytes).split(' ')[0];
-  assert.match(digest, /^[a-f0-9]{64}$/);
   assert.deepEqual(lines.filter(line => line.endsWith(`  ${name}`)),
     [`${digest}  ${name}`], 'Wrong site archive checksum in tag');
 }
@@ -92,7 +91,7 @@ function preparePages() {
   const message = verifiedTag(GITHUB_SHA);
   const site = release();
   assert(site?.draft && site.bytes, `Expected a draft with ${name}`);
-  checkMessage(message, GITHUB_SHA, site.bytes);
+  checkMessage(message, GITHUB_SHA, hash('sha256', site.bytes));
   checkArchive(site.bytes);
   mkdirSync('dist');
   run('tar', ['-xzf', '-', '-C', 'dist'], site.bytes);
@@ -120,8 +119,9 @@ function publish(checkOnly) {
   const tag = run('git', ['show-ref', '--verify', '--hash', ref]);
   run('git', ['verify-tag', tag]);
   assert.equal(run('git', ['rev-parse', '--verify', `${tag}^{commit}`]), commit);
-  checkMessage(run('git', ['cat-file', 'tag', tag]), commit, bytes);
-  checkMessage(verifiedTag(commit, tag), commit, bytes);
+  const digest = hash('sha256', bytes);
+  checkMessage(run('git', ['cat-file', 'tag', tag]), commit, digest);
+  checkMessage(verifiedTag(commit, tag), commit, digest);
   if (existing && !existing.draft) return;
 
   if (!existing) {
