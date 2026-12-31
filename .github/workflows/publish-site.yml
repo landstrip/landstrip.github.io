@@ -50,4 +50,4 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api repos/landstrip/landstrip/releases/latest --jq .tag_name)" = "$VERSION"
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
