@@ -24,9 +24,8 @@ Set `MANDOC` to override the path to `mandoc`.
 
 ## Output
 
-Open `dist/index.html` in a browser. Eleventy checks local links, fragments
-and asset references in `dist/` and fails the build on broken references.
-It does not fetch external links. Git retains past Pages deployments.
+Open `dist/index.html` in a browser. Broken local links, fragments or asset
+references fail the build. Eleventy does not fetch external links.
 
 ## Publish
 
