@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { hash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const repo = 'landstrip/landstrip.github.io';
 const { GH = 'gh', VERSION: version, ASSETS: assets } = process.env;
@@ -13,10 +14,14 @@ assert(/^\d+\.\d+\.\d+$/.test(version), 'Set VERSION=X.Y.Z');
 const name = `site-${version}.tar.gz`;
 const ref = `refs/tags/${version}`;
 
-function run(command, args, input) {
+function runBytes(command, args, input) {
   return execFileSync(command, args, {
     input, stdio: ['pipe', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
-  }).toString().trimEnd();
+  });
+}
+
+function run(command, args, input) {
+  return runBytes(command, args, input).toString().trimEnd();
 }
 
 function api(path, ...args) {
@@ -37,9 +42,13 @@ function checkArchive(bytes) {
   for (const file of ['index.html', 'landstrip.1.html', 'landstrip-shield.png']) {
     assert(names.includes(`./${file}`), `Missing ${file} in ${name}`);
   }
-  const index = run('tar', ['-xOzf', '-', './index.html'], bytes);
+  const index = runBytes('tar', ['-xOzf', '-', './index.html'], bytes);
   assert(index.includes(`href="https://github.com/landstrip/landstrip/releases/tag/${version}"`),
     `Wrong release link in ${name}`);
+  return {
+    '/': index,
+    '/landstrip.1.html': runBytes('tar', ['-xOzf', '-', './landstrip.1.html'], bytes),
+  };
 }
 
 function checkMessage(message, commit, digest) {
@@ -97,14 +106,41 @@ function preparePages() {
   run('tar', ['-xzf', '-', '-C', 'dist'], site.bytes);
 }
 
-function publish(checkOnly) {
+async function verifyPages(files) {
+  const deadline = AbortSignal.timeout(11 * 60_000);
+  while (!deadline.aborted) {
+    let url;
+    try {
+      for (const [path, expected] of Object.entries(files)) {
+        url = `https://landstrip.github.io${path}`;
+        const response = await fetch(url, {
+          cache: 'no-store', redirect: 'error',
+          signal: AbortSignal.any([deadline, AbortSignal.timeout(10_000)]),
+        });
+        if (response.status !== 200) {
+          await response.body?.cancel();
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const actual = Buffer.from(await response.arrayBuffer());
+        assert(actual.equals(expected), `Content differs from ${name}`);
+      }
+      return;
+    } catch (error) {
+      console.error(`${url}: ${error.message}`);
+      if (!deadline.aborted) await delay(10_000);
+    }
+  }
+  throw new Error(`Timed out verifying the live Pages site against ${name}`);
+}
+
+async function publish(checkOnly) {
   assert(isAbsolute(assets), 'ASSETS must be an absolute path');
   const files = readdirSync(assets, { withFileTypes: true });
   assert(files.length === 1 && files[0].isFile() && files[0].name === name,
     `Expected only ${name} in ${assets}`);
   const path = join(assets, name);
   const bytes = readFileSync(path);
-  checkArchive(bytes);
+  const expected = checkArchive(bytes);
   const pages = api('pages');
   if (pages.public !== true) throw new Error(`${repo}: make the Pages site public`);
   if (pages.build_type !== 'workflow') {
@@ -139,6 +175,7 @@ function publish(checkOnly) {
   const id = url.slice(prefix.length);
   assert(url.startsWith(prefix) && /^\d+$/.test(id), 'Expected the dispatched run URL from gh');
   execFileSync(GH, ['run', 'watch', id, '--repo', repo, '--exit-status'], { stdio: 'inherit' });
+  await verifyPages(expected);
   verifiedTag(commit, tag);
   const draft = release();
   assert(draft?.draft && draft.bytes?.equals(bytes), 'Draft changed during deployment');
@@ -150,8 +187,8 @@ function publish(checkOnly) {
 }
 
 switch (process.argv[2]) {
-  case 'publish-check': publish(true); break;
-  case 'publish': publish(false); break;
+  case 'publish-check': await publish(true); break;
+  case 'publish': await publish(false); break;
   case 'pages': preparePages(); break;
   default: throw new Error('Expected publish-check, publish or pages');
 }

@@ -55,8 +55,17 @@ release. The tagged workflow verifies and deploys that archive without
 rebuilding. The version must match the latest native release.
 
 Use a `gh` version that returns the dispatched run URL and credentials that
-support `gh run watch`. Only a successful deployment makes the release
-public. Retry with the same archive: a matching public release skips deployment.
+support `gh run watch`. After the workflow succeeds, `make publish` fetches
+`/` and `/landstrip.1.html` from `https://landstrip.github.io` without caching
+or following redirects. Each request has a 10-second timeout. The responses
+must match `index.html` and `landstrip.1.html` in the archive verified against
+the signed tag, byte for byte. The publisher retries for about 11 minutes
+while the CDN updates. If verification times out, the release stays in draft.
+
+Only after both pages match does the publisher recheck the tag and draft
+archive and make the release public. Retry with the same archive. If the
+matching release is already public, the publisher skips deployment and live
+checks, even for an older tag.
 
 ## Fonts and artwork
 
