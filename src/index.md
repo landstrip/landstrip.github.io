@@ -15,10 +15,12 @@ npm install --save-dev @landstrip/landstrip
 ## Running commands
 
 Use `run` for foreground commands or `start` for background jobs. Set timeouts
-and [resource limits][resources] in the [launch settings][launch].
+and [resource limits][resources] in `linux.limits`, `apple.limits` or
+`windows.limits` in `sandbox.json`. Linux requires a systemd scope or a
+writable delegated cgroup v2 for every job.
 
-Select an [OS-backed sandbox][shields] to apply an access policy. Without a
-sandbox, Landstrip does not enforce file or network rules.
+Select an [OS-backed sandbox][shields] to enforce file and network rules.
+Domain rules require a sandbox. Limits apply with or without one.
 
 ## Documentation
 
@@ -31,7 +33,6 @@ sandbox, Landstrip does not enforce file or network rules.
 [resources]: landstrip.1.html#Resource_limits
 [usage]: {{repo}}/tree/{{version}}#usage
 [manual]: landstrip.1.html
-[launch]: landstrip.1.html#LAUNCH
 [policy]: landstrip.1.html#POLICY
 [pi]: https://github.com/landstrip/pi-landstrip
 [opencode]: https://github.com/landstrip/opencode-landstrip
